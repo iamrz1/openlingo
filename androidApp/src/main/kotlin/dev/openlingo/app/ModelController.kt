@@ -21,6 +21,10 @@ class ModelController(private val catalog: ModelCatalog, private val scope: Coro
         scope.launch { catalog.select(modelId) }
     }
 
+    fun selectSpeech(modelId: String) {
+        scope.launch { catalog.selectSpeech(modelId) }
+    }
+
     fun selectProvider(id: String) {
         scope.launch {
             catalog.selectProvider(id)

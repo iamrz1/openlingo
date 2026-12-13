@@ -10,7 +10,11 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import dev.openlingo.shared.voice.AudioClip
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.addJsonObject
@@ -28,15 +32,23 @@ const val GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 private const val API_KEY_HEADER = "x-goog-api-key"
 private const val MAX_MODEL_PAGES = 10
 
-// Models that list generateContent but do not return the JSON text the app needs.
-private val NON_TEXT_MODEL_WORDS = listOf("tts", "image", "audio", "live", "embedding", "robotics", "computer-use")
+// Models that list generateContent but are neither text nor speech models the app can use.
+private val UNUSED_MODEL_WORDS = listOf("image", "audio", "live", "embedding", "robotics", "computer-use")
 
+// Prebuilt voice names are not language specific, and the model detects the language of the text.
+private const val VOICE = "Kore"
+
+// Google's docs show two shapes for choosing a voice. The first one is the long-standing form.
+private enum class VoiceShape { NESTED, FLAT }
+
+@OptIn(ExperimentalEncodingApi::class)
 class GeminiProvider(
     private val http: HttpClient,
     private val baseUrl: String = GEMINI_BASE_URL,
 ) : AiProvider {
     override val id = "gemini"
     override val name = "Google Gemini"
+    override val supportsSpeech = true
     override val keyHelp = KeyHelp(
         consoleUrl = "https://aistudio.google.com/app/apikey",
         steps = listOf(
@@ -112,6 +124,25 @@ class GeminiProvider(
         return extractText(text)
     }
 
+    override suspend fun synthesize(apiKey: String, modelId: String, text: String): AudioClip {
+        var failure: AiException? = null
+        for (shape in VoiceShape.entries) {
+            val response = guarded {
+                http.post("$baseUrl/models/$modelId:generateContent") {
+                    header(API_KEY_HEADER, apiKey)
+                    contentType(ContentType.Application.Json)
+                    setBody(speechBody(text, shape).toString())
+                }
+            }
+            val body = response.bodyAsText()
+            if (response.status.value == 200) return extractAudio(body)
+            failure = mapGeminiError(response.status.value, body)
+            // a 400 can mean the voice field was not understood, so the other shape gets one try
+            if (response.status.value != 400) break
+        }
+        throw checkNotNull(failure)
+    }
+
     // The ids change with every release, so this only prefers a cheap, fast "latest" alias and falls back to the first model.
     override fun defaultModel(models: List<AiModel>): AiModel? {
         val preferences = listOf<(String) -> Boolean>(
@@ -126,13 +157,62 @@ class GeminiProvider(
         return null
     }
 
+    // Pronunciation is the point of the voice, so the full model comes before the lite one.
+    override fun defaultSpeechModel(models: List<AiModel>): AiModel? {
+        val preferences = listOf<(String) -> Boolean>(
+            { "flash" in it && "lite" !in it },
+            { "flash" in it },
+            { true },
+        )
+        for (matches in preferences) {
+            models.firstOrNull { matches(it.id) }?.let { return it }
+        }
+        return null
+    }
+
+    private fun speechBody(text: String, shape: VoiceShape) = buildJsonObject {
+        putJsonArray("contents") {
+            addJsonObject {
+                put("role", "user")
+                putJsonArray("parts") { addJsonObject { put("text", text) } }
+            }
+        }
+        putJsonObject("generationConfig") {
+            putJsonArray("responseModalities") { add("AUDIO") }
+            putJsonObject("speechConfig") {
+                putJsonObject("voiceConfig") {
+                    when (shape) {
+                        VoiceShape.NESTED -> putJsonObject("prebuiltVoiceConfig") { put("voiceName", VOICE) }
+                        VoiceShape.FLAT -> put("voice", VOICE)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun extractAudio(responseBody: String): AudioClip {
+        val parts = parseObject(responseBody)["candidates"]
+            ?.jsonArray?.firstOrNull()?.jsonObject
+            ?.get("content")?.jsonObject
+            ?.get("parts")?.jsonArray.orEmpty()
+        val inline = parts.firstNotNullOfOrNull { it.jsonObject["inlineData"]?.jsonObject }
+        val data = inline?.get("data")?.jsonPrimitive?.contentOrNull
+            ?: throw AiException(AiFailure.MalformedResponse, "Gemini returned no audio. Try another voice model.")
+        val bytes = try {
+            Base64.decode(data)
+        } catch (e: IllegalArgumentException) {
+            throw AiException(AiFailure.MalformedResponse, "Gemini returned audio the app could not read.", e)
+        }
+        return parseAudio(bytes, inline["mimeType"]?.jsonPrimitive?.contentOrNull)
+    }
+
     private fun parseModel(model: JsonObject): AiModel? {
         val id = model["name"]?.jsonPrimitive?.contentOrNull?.removePrefix("models/") ?: return null
         val methods = model["supportedGenerationMethods"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
         if ("generateContent" !in methods) return null
-        if (NON_TEXT_MODEL_WORDS.any { it in id }) return null
+        if (UNUSED_MODEL_WORDS.any { it in id }) return null
         val label = model["displayName"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: id
-        return AiModel(id, label)
+        return AiModel(id, label, if ("tts" in id) ModelKind.SPEECH else ModelKind.TEXT)
     }
 
     private suspend fun guarded(block: suspend () -> HttpResponse): HttpResponse =

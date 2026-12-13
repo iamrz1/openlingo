@@ -125,4 +125,30 @@ class PracticeSessionTest {
 
         assertFailsWith<IllegalStateException> { session.submit("je") }
     }
+
+    private val speak = Exercise(
+        ExerciseType.SPEAK, "Say in Czech: I am at home.", answer = "Jsem doma.", explanation = "First person: jsem.",
+    )
+
+    @Test
+    fun aSpokenAnswerThatOnlyDiffersInDiacriticsIsCorrect() = runTest {
+        val tutor = FakeTutor()
+        val session = PracticeSession(Lesson("l", "t", "e", listOf(Exercise(ExerciseType.SPEAK, "Say: coffee", answer = "káva"))), tutor)
+
+        val feedback = session.submit("kava")
+
+        assertTrue(feedback.isCorrect)
+        assertEquals(0, tutor.judged)
+    }
+
+    @Test
+    fun aSpokenAnswerInDifferentWordsGoesToTheTutor() = runTest {
+        val tutor = FakeTutor(Judgement(true, "The recognizer wrote 3 for tři."))
+        val session = PracticeSession(Lesson("l", "t", "e", listOf(speak)), tutor)
+
+        val feedback = session.submit("Jsem doma 3")
+
+        assertTrue(feedback.isCorrect)
+        assertEquals(1, tutor.judged)
+    }
 }

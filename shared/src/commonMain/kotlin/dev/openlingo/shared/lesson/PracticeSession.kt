@@ -37,11 +37,7 @@ class PracticeSession(val lesson: Lesson, private val tutor: Tutor) {
 
         val result = when (AnswerChecker.check(exercise.answer, given)) {
             Verdict.CORRECT -> Feedback(Outcome.CORRECT, "Correct. ${exercise.explanation}".trim(), exercise.answer)
-            Verdict.DIACRITICS -> Feedback(
-                Outcome.ALMOST,
-                "Almost. Watch the diacritics: ${exercise.answer}. ${exercise.explanation}".trim(),
-                exercise.answer,
-            )
+            Verdict.DIACRITICS -> diacriticsFeedback(exercise)
             Verdict.WRONG -> judgeMismatch(exercise, given)
         }
 
@@ -54,6 +50,18 @@ class PracticeSession(val lesson: Lesson, private val tutor: Tutor) {
         feedback = null
         index++
     }
+
+    // a recognizer cannot hear diacritics, so a spoken answer that matches without them is right
+    private fun diacriticsFeedback(exercise: Exercise): Feedback =
+        if (exercise.type == ExerciseType.SPEAK) {
+            Feedback(Outcome.CORRECT, "Correct. ${exercise.explanation}".trim(), exercise.answer)
+        } else {
+            Feedback(
+                Outcome.ALMOST,
+                "Almost. Watch the diacritics: ${exercise.answer}. ${exercise.explanation}".trim(),
+                exercise.answer,
+            )
+        }
 
     // multiple choice has exactly one right option, so only typed answers can be valid in another wording
     private suspend fun judgeMismatch(exercise: Exercise, given: String): Feedback {

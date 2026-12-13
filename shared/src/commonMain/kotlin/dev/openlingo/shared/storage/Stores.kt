@@ -2,6 +2,7 @@ package dev.openlingo.shared.storage
 
 import dev.openlingo.shared.ai.AiModel
 import dev.openlingo.shared.domain.Lesson
+import dev.openlingo.shared.voice.AudioClip
 
 /** ApiKeyStore keeps one API key per provider. Implementations must store them encrypted. */
 interface ApiKeyStore {
@@ -22,6 +23,12 @@ interface ModelListCache {
     suspend fun put(providerId: String, models: List<AiModel>)
 }
 
+/** AudioCache keeps synthesized speech so a phrase is only paid for once and plays again without a network. */
+interface AudioCache {
+    suspend fun get(key: String): AudioClip?
+    suspend fun put(key: String, clip: AudioClip)
+}
+
 interface SettingsStore {
     /** selectedProvider returns the chosen provider id, or null if the user has not chosen one. */
     suspend fun selectedProvider(): String?
@@ -30,4 +37,8 @@ interface SettingsStore {
     /** selectedModel returns the model the user chose for a provider, or null if they have not. */
     suspend fun selectedModel(providerId: String): String?
     suspend fun setSelectedModel(providerId: String, modelId: String)
+
+    /** selectedSpeechModel returns the voice model the user chose for a provider, or null if they have not. */
+    suspend fun selectedSpeechModel(providerId: String): String?
+    suspend fun setSelectedSpeechModel(providerId: String, modelId: String)
 }

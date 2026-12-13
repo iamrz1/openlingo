@@ -174,4 +174,84 @@ class ModelCatalogTest {
 
         assertEquals(AiFailure.ModelUnavailable, e.reason)
     }
+
+    private val voiceA = AiModel("voice-a", "Voice A", ModelKind.SPEECH)
+    private val voiceB = AiModel("voice-b", "Voice B", ModelKind.SPEECH)
+
+    @Test
+    fun refreshSplitsTextAndVoiceModels() = runTest {
+        val provider = FakeProvider().apply {
+            models = listOf(a, b)
+            speechModels = listOf(voiceA, voiceB)
+        }
+        val cache = FakeModelCache()
+        val catalog = catalog(provider, cache = cache)
+
+        catalog.refresh()
+
+        val state = catalog.state.value
+        assertEquals(listOf(a, b), state.models)
+        assertEquals(listOf(voiceA, voiceB), state.speechModels)
+        assertEquals(listOf(a, b, voiceA, voiceB), cache.lists[FAKE_PROVIDER])
+    }
+
+    @Test
+    fun refreshChoosesAVoiceModelWhenNoneIsChosen() = runTest {
+        val provider = FakeProvider().apply { speechModels = listOf(voiceA, voiceB) }
+        val settings = FakeSettings(speechModel = null)
+        val catalog = catalog(provider, settings = settings)
+
+        catalog.refresh()
+
+        assertEquals("voice-a", catalog.state.value.selectedSpeechId)
+        assertEquals("voice-a", settings.selectedSpeechModel(FAKE_PROVIDER))
+    }
+
+    @Test
+    fun refreshSwitchesAndExplainsWhenTheChosenVoiceModelIsGone() = runTest {
+        val provider = FakeProvider().apply { speechModels = listOf(voiceB) }
+        val catalog = catalog(provider, settings = FakeSettings(speechModel = "retired-voice"))
+
+        catalog.refresh()
+
+        assertEquals("voice-b", catalog.state.value.selectedSpeechId)
+        assertTrue(catalog.state.value.notice.orEmpty().contains("retired-voice"))
+    }
+
+    @Test
+    fun aKeyWithoutVoiceModelsKeepsTheChoiceAndStillWorksForText() = runTest {
+        val provider = FakeProvider()
+        val catalog = catalog(provider, settings = FakeSettings(speechModel = "voice-a"))
+
+        catalog.refresh()
+
+        val state = catalog.state.value
+        assertTrue(state.speechModels.isEmpty())
+        assertEquals("voice-a", state.selectedSpeechId)
+        assertNull(state.error)
+    }
+
+    @Test
+    fun selectSpeechSavesTheChoice() = runTest {
+        val settings = FakeSettings()
+        val catalog = catalog(FakeProvider(), settings = settings)
+
+        catalog.selectSpeech("voice-b")
+
+        assertEquals("voice-b", catalog.state.value.selectedSpeechId)
+        assertEquals("voice-b", settings.selectedSpeechModel(FAKE_PROVIDER))
+        assertEquals("test-model", settings.selectedModel(FAKE_PROVIDER), "the text model is not touched")
+    }
+
+    @Test
+    fun restoreSplitsTheCachedList() = runTest {
+        val cache = FakeModelCache().apply { lists[FAKE_PROVIDER] = listOf(a, voiceA) }
+        val catalog = catalog(FakeProvider(), settings = FakeSettings(speechModel = "voice-a"), cache = cache)
+
+        catalog.restore()
+
+        assertEquals(listOf(a), catalog.state.value.models)
+        assertEquals(listOf(voiceA), catalog.state.value.speechModels)
+        assertEquals(voiceA, catalog.state.value.selectedSpeech)
+    }
 }

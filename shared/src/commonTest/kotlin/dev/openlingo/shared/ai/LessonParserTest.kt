@@ -65,4 +65,18 @@ class LessonParserTest {
 
         assertEquals(AiFailure.MalformedResponse, e.reason)
     }
+
+    @Test
+    fun readsExamplesAndDefaultsToNoneForOlderLessons() {
+        val withExamples = valid.replace(
+            """"explanation": "Být means to be.",""",
+            """"explanation": "Být means to be.", "examples": [{"cs": "Jsem doma.", "en": "I am at home."}, {"cs": "Je tady."}],""",
+        )
+
+        val lesson = parseLesson(withExamples)
+
+        assertEquals(listOf("Jsem doma.", "Je tady."), lesson.examples.map { it.cs })
+        assertEquals("", lesson.examples[1].en)
+        assertEquals(emptyList(), parseLesson(valid).examples)
+    }
 }
