@@ -32,12 +32,15 @@ fun OpenLingoNav(container: AppContainer) {
             val id = entry.arguments?.getString("id").orEmpty()
             LessonScreen(
                 viewModel = viewModel<LessonViewModel>(key = id) { LessonViewModel(container, id) },
+                models = container.models,
+                onOpenSettings = { nav.navigate(SETTINGS) },
                 onBack = { nav.popBackStack() },
             )
         }
         composable(SETTINGS) {
             SettingsScreen(
                 viewModel = viewModel<SettingsViewModel> { SettingsViewModel(container) },
+                models = container.models,
                 onBack = { nav.popBackStack() },
             )
         }

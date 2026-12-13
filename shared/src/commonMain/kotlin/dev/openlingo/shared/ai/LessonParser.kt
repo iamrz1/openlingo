@@ -8,14 +8,11 @@ private val json = Json { ignoreUnknownKeys = true }
 
 /**
  * parseLesson decodes and validates the JSON text of a generated lesson.
- * It throws [GeminiException] with [GeminiFailure.MalformedResponse] if the text is unusable.
+ * It throws [AiException] with [AiFailure.MalformedResponse] if the text is unusable.
  */
 fun parseLesson(raw: String): Lesson {
-    // models sometimes wrap JSON in a markdown fence even when asked for plain JSON
-    val cleaned = raw.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
-
     val lesson = try {
-        json.decodeFromString(Lesson.serializer(), cleaned)
+        json.decodeFromString(Lesson.serializer(), stripFence(raw))
     } catch (e: IllegalArgumentException) {
         throw malformed("The lesson was not valid JSON.", e)
     }
@@ -31,4 +28,4 @@ fun parseLesson(raw: String): Lesson {
 }
 
 private fun malformed(message: String, cause: Throwable? = null) =
-    GeminiException(GeminiFailure.MalformedResponse, message, cause)
+    AiException(AiFailure.MalformedResponse, message, cause)

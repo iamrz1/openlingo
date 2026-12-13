@@ -4,13 +4,16 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
-import dev.openlingo.shared.ai.GeminiModels
+import dev.openlingo.shared.ai.AiModel
 import dev.openlingo.shared.storage.ApiKeyStore
+import dev.openlingo.shared.storage.ModelListCache
 import dev.openlingo.shared.storage.SettingsStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
 
-/** EncryptedApiKeyStore keeps the Gemini key in [EncryptedSharedPreferences], backed by the Android Keystore. */
+/** EncryptedApiKeyStore keeps the API keys in [EncryptedSharedPreferences], backed by the Android Keystore. */
 class EncryptedApiKeyStore(private val context: Context) : ApiKeyStore {
     // creating the master key touches the Keystore, so it happens lazily and off the main thread
     private val prefs: SharedPreferences by lazy {
@@ -26,32 +29,60 @@ class EncryptedApiKeyStore(private val context: Context) : ApiKeyStore {
         )
     }
 
-    override suspend fun get(): String? = withContext(Dispatchers.IO) { prefs.getString(KEY, null) }
+    override suspend fun get(providerId: String): String? =
+        withContext(Dispatchers.IO) { prefs.getString(name(providerId), null) }
 
-    override suspend fun set(key: String) = withContext(Dispatchers.IO) {
-        prefs.edit().putString(KEY, key).apply()
+    override suspend fun set(providerId: String, key: String) = withContext(Dispatchers.IO) {
+        prefs.edit().putString(name(providerId), key).apply()
     }
 
-    override suspend fun clear() = withContext(Dispatchers.IO) {
-        prefs.edit().remove(KEY).apply()
+    override suspend fun clear(providerId: String) = withContext(Dispatchers.IO) {
+        prefs.edit().remove(name(providerId)).apply()
     }
 
-    private companion object {
-        const val KEY = "gemini_api_key"
-    }
+    private fun name(providerId: String) = "api_key_$providerId"
 }
 
 class PrefsSettingsStore(context: Context) : SettingsStore {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
-    override suspend fun selectedModel(): String =
-        withContext(Dispatchers.IO) { prefs.getString(MODEL, null) ?: GeminiModels.DEFAULT_ID }
+    override suspend fun selectedProvider(): String? =
+        withContext(Dispatchers.IO) { prefs.getString(PROVIDER, null) }
 
-    override suspend fun setSelectedModel(id: String) = withContext(Dispatchers.IO) {
-        prefs.edit().putString(MODEL, id).apply()
+    override suspend fun setSelectedProvider(id: String) = withContext(Dispatchers.IO) {
+        prefs.edit().putString(PROVIDER, id).apply()
+    }
+
+    override suspend fun selectedModel(providerId: String): String? =
+        withContext(Dispatchers.IO) { prefs.getString("model_$providerId", null) }
+
+    override suspend fun setSelectedModel(providerId: String, modelId: String) = withContext(Dispatchers.IO) {
+        prefs.edit().putString("model_$providerId", modelId).apply()
     }
 
     private companion object {
-        const val MODEL = "selected_gemini_model"
+        const val PROVIDER = "selected_provider"
+    }
+}
+
+/** PrefsModelListCache keeps each provider's last model list as JSON. */
+class PrefsModelListCache(context: Context) : ModelListCache {
+    private val prefs = context.getSharedPreferences("model_lists", Context.MODE_PRIVATE)
+    private val json = Json { ignoreUnknownKeys = true }
+    private val serializer = ListSerializer(AiModel.serializer())
+
+    override suspend fun get(providerId: String): List<AiModel>? = withContext(Dispatchers.IO) {
+        val raw = prefs.getString(providerId, null) ?: return@withContext null
+        try {
+            json.decodeFromString(serializer, raw)
+        } catch (e: IllegalArgumentException) {
+            null
+        }
+    }
+
+    override suspend fun put(providerId: String, models: List<AiModel>) {
+        withContext(Dispatchers.IO) {
+            prefs.edit().putString(providerId, json.encodeToString(serializer, models)).apply()
+        }
     }
 }

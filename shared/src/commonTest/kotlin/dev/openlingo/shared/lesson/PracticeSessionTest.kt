@@ -1,0 +1,128 @@
+package dev.openlingo.shared.lesson
+
+import dev.openlingo.shared.FakeTutor
+import dev.openlingo.shared.ai.AiException
+import dev.openlingo.shared.ai.AiFailure
+import dev.openlingo.shared.ai.Judgement
+import dev.openlingo.shared.domain.Exercise
+import dev.openlingo.shared.domain.ExerciseType
+import dev.openlingo.shared.domain.Lesson
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class PracticeSessionTest {
+    private val choice = Exercise(
+        ExerciseType.MULTIPLE_CHOICE, "Ona ___ doma.", listOf("jsem", "je"), "je", "Third person singular.",
+    )
+    private val typed = Exercise(
+        ExerciseType.TRANSLATE_TO_CZECH, "I am at home.", answer = "Jsem doma.", explanation = "First person: jsem.",
+    )
+    private val lesson = Lesson("l", "Být", "Být means to be.", listOf(choice, typed))
+
+    @Test
+    fun scoresCorrectAnswersAndFinishes() = runTest {
+        val session = PracticeSession(lesson, FakeTutor())
+
+        assertTrue(session.submit("je").isCorrect)
+        session.next()
+        assertTrue(session.submit("jsem doma").isCorrect)
+        session.next()
+
+        assertEquals(2, session.correct)
+        assertTrue(session.finished)
+        assertTrue(session.mistakes.isEmpty())
+    }
+
+    @Test
+    fun wrongChoiceNeverAsksTheTutor() = runTest {
+        val tutor = FakeTutor(Judgement(true, "ok"))
+        val session = PracticeSession(lesson, tutor)
+
+        val feedback = session.submit("jsem")
+
+        assertEquals(Outcome.WRONG, feedback.outcome)
+        assertEquals("Third person singular.", feedback.message)
+        assertEquals(0, tutor.judged)
+        assertEquals(listOf(choice), session.mistakes)
+    }
+
+    @Test
+    fun missingDiacriticsAreAlmostAndCountAsAMistake() = runTest {
+        val ending = Exercise(ExerciseType.FILL_ENDING, "Dám si jednu kávu", answer = "kávu")
+        val tutor = FakeTutor()
+        val session = PracticeSession(Lesson("l", "t", "e", listOf(ending)), tutor)
+
+        val feedback = session.submit("kavu")
+
+        assertEquals(Outcome.ALMOST, feedback.outcome)
+        assertFalse(feedback.isCorrect)
+        assertEquals(0, session.correct)
+        assertEquals(listOf(ending), session.mistakes)
+        assertEquals(0, tutor.judged, "a diacritics slip does not need the tutor")
+    }
+
+    @Test
+    fun theTutorCanAcceptAnotherValidWording() = runTest {
+        val tutor = FakeTutor(Judgement(true, "Also correct, the pronoun can be added."))
+        val session = PracticeSession(lesson, tutor)
+        session.submit("je")
+        session.next()
+
+        val feedback = session.submit("Já jsem doma.")
+
+        assertTrue(feedback.isCorrect)
+        assertEquals("Jsem doma.", feedback.expected)
+        assertEquals(2, session.correct)
+    }
+
+    @Test
+    fun theTutorExplanationReplacesTheShippedOneWhenAnswerIsWrong() = runTest {
+        val session = PracticeSession(lesson, FakeTutor(Judgement(false, "Je is third person.")))
+        session.submit("je")
+        session.next()
+
+        val feedback = session.submit("Je doma.")
+
+        assertEquals(Outcome.WRONG, feedback.outcome)
+        assertEquals("Je is third person.", feedback.message)
+    }
+
+    @Test
+    fun fallsBackToTheShippedExplanationWhenTheTutorFails() = runTest {
+        val tutor = FakeTutor(AiException(AiFailure.Offline, "offline"))
+        val session = PracticeSession(lesson, tutor)
+        session.submit("je")
+        session.next()
+
+        val feedback = session.submit("Budu doma.")
+
+        assertEquals(Outcome.WRONG, feedback.outcome)
+        assertEquals("First person: jsem.", feedback.message)
+        assertEquals(listOf(typed), session.mistakes)
+    }
+
+    @Test
+    fun submittingTwiceKeepsTheFirstResult() = runTest {
+        val session = PracticeSession(lesson, FakeTutor())
+
+        val first = session.submit("jsem")
+        val second = session.submit("je")
+
+        assertEquals(first, second)
+        assertEquals(0, session.correct)
+        assertEquals(1, session.mistakes.size)
+    }
+
+    @Test
+    fun submittingAfterTheEndIsAnError() = runTest {
+        val session = PracticeSession(Lesson("l", "t", "e", listOf(choice)), FakeTutor())
+        session.submit("je")
+        session.next()
+
+        assertFailsWith<IllegalStateException> { session.submit("je") }
+    }
+}

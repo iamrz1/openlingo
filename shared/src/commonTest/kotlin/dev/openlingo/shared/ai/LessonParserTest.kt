@@ -43,26 +43,26 @@ class LessonParserTest {
 
     @Test
     fun rejectsInvalidJson() {
-        val e = assertFailsWith<GeminiException> { parseLesson("not json") }
+        val e = assertFailsWith<AiException> { parseLesson("not json") }
 
-        assertEquals(GeminiFailure.MalformedResponse, e.reason)
+        assertEquals(AiFailure.MalformedResponse, e.reason)
     }
 
     @Test
     fun rejectsLessonWithoutExercises() {
-        val e = assertFailsWith<GeminiException> {
+        val e = assertFailsWith<AiException> {
             parseLesson("""{"id":"x","title":"x","explanation":"x","exercises":[]}""")
         }
 
-        assertEquals(GeminiFailure.MalformedResponse, e.reason)
+        assertEquals(AiFailure.MalformedResponse, e.reason)
     }
 
     @Test
     fun rejectsMultipleChoiceWhoseAnswerIsNotAChoice() {
         val broken = valid.replace("\"answer\": \"je\"", "\"answer\": \"jste\"")
 
-        val e = assertFailsWith<GeminiException> { parseLesson(broken) }
+        val e = assertFailsWith<AiException> { parseLesson(broken) }
 
-        assertEquals(GeminiFailure.MalformedResponse, e.reason)
+        assertEquals(AiFailure.MalformedResponse, e.reason)
     }
 }
