@@ -12,9 +12,11 @@ import dev.openlingo.shared.ai.Tutor
 import dev.openlingo.shared.domain.Exercise
 import dev.openlingo.shared.domain.Lesson
 import dev.openlingo.shared.storage.ApiKeyStore
+import dev.openlingo.shared.storage.AudioCache
 import dev.openlingo.shared.storage.LessonCache
 import dev.openlingo.shared.storage.ModelListCache
 import dev.openlingo.shared.storage.SettingsStore
+import dev.openlingo.shared.voice.AudioClip
 
 const val FAKE_PROVIDER = "fake"
 
@@ -26,14 +28,26 @@ class FakeKeyStore(key: String? = "key") : ApiKeyStore {
     override suspend fun clear(providerId: String) { keys.remove(providerId) }
 }
 
-/** FakeSettings starts with "test-model" chosen for the fake provider. Pass model = null for no choice yet. */
-class FakeSettings(model: String? = "test-model") : SettingsStore {
+/**
+ * FakeSettings starts with "test-model" and "test-voice" chosen for the fake provider.
+ * Pass null for no choice yet.
+ */
+class FakeSettings(model: String? = "test-model", speechModel: String? = "test-voice") : SettingsStore {
     private var provider: String? = null
     private val models = mutableMapOf<String, String>().apply { if (model != null) put(FAKE_PROVIDER, model) }
+    private val speechModels = mutableMapOf<String, String>().apply { if (speechModel != null) put(FAKE_PROVIDER, speechModel) }
     override suspend fun selectedProvider() = provider
     override suspend fun setSelectedProvider(id: String) { provider = id }
     override suspend fun selectedModel(providerId: String) = models[providerId]
     override suspend fun setSelectedModel(providerId: String, modelId: String) { models[providerId] = modelId }
+    override suspend fun selectedSpeechModel(providerId: String) = speechModels[providerId]
+    override suspend fun setSelectedSpeechModel(providerId: String, modelId: String) { speechModels[providerId] = modelId }
+}
+
+class FakeAudioCache : AudioCache {
+    val clips = mutableMapOf<String, AudioClip>()
+    override suspend fun get(key: String) = clips[key]
+    override suspend fun put(key: String, clip: AudioClip) { clips[key] = clip }
 }
 
 class FakeCache : LessonCache {
@@ -57,10 +71,15 @@ class FakeProvider(vararg replies: Any) : AiProvider {
     val calls = mutableListOf<Call>()
     var listCalls = 0
     var models: List<AiModel> = listOf(AiModel("test-model", "Test model"))
+    var speechModels: List<AiModel> = emptyList()
     var listFailure: AiException? = null
+    var clip = AudioClip(byteArrayOf(1, 2, 3, 4), 24_000)
+    var synthFailure: AiException? = null
+    val spoken = mutableListOf<String>()
 
     override val id = FAKE_PROVIDER
     override val name = "Fake AI"
+    override val supportsSpeech = true
     override val keyHelp = KeyHelp("https://example.test/keys", listOf("Create a key."))
 
     data class Call(val apiKey: String, val modelId: String, val system: String, val prompt: String)
@@ -70,7 +89,13 @@ class FakeProvider(vararg replies: Any) : AiProvider {
     override suspend fun listModels(apiKey: String): List<AiModel> {
         listCalls++
         listFailure?.let { throw it }
-        return models
+        return models + speechModels
+    }
+
+    override suspend fun synthesize(apiKey: String, modelId: String, text: String): AudioClip {
+        spoken += "$modelId:$text"
+        synthFailure?.let { throw it }
+        return clip
     }
 
     override suspend fun generateJson(apiKey: String, modelId: String, systemInstruction: String, prompt: String): String {
@@ -82,6 +107,8 @@ class FakeProvider(vararg replies: Any) : AiProvider {
     }
 
     override fun defaultModel(models: List<AiModel>) = models.firstOrNull()
+
+    override fun defaultSpeechModel(models: List<AiModel>) = models.firstOrNull()
 }
 
 fun catalog(

@@ -9,6 +9,7 @@ import dev.openlingo.shared.domain.Lesson
 import dev.openlingo.shared.domain.LessonRef
 import dev.openlingo.shared.lesson.Feedback
 import dev.openlingo.shared.lesson.PracticeSession
+import dev.openlingo.shared.voice.SpeechException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,6 +42,11 @@ data class LessonUiState(
     val correct: Int = 0,
     val mistakes: List<Exercise> = emptyList(),
     val ask: AskState = AskState(),
+    /** voiceBusy is the key of the audio being fetched or played, see [LessonViewModel.audioKey]. */
+    val voiceBusy: String? = null,
+    val listening: Boolean = false,
+    val micAvailable: Boolean = true,
+    val voiceNote: String? = null,
 )
 
 class LessonViewModel(private val container: AppContainer, private val lessonId: String) : ViewModel() {
@@ -49,14 +55,20 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
 
     private var session: PracticeSession? = null
     private var loadJob: Job? = null
+    private var voiceJob: Job? = null
+
+    // counts voice actions, so a cancelled one that finishes late cannot reset the state of the next one
+    private var voiceToken = 0
 
     init {
+        _state.update { it.copy(micAvailable = container.speechRecognizer.isAvailable()) }
         load(forceRefresh = false)
     }
 
     fun load(forceRefresh: Boolean) {
         loadJob?.cancel()
-        _state.value = LessonUiState(stage = Stage.Loading, ref = _state.value.ref)
+        stopVoice()
+        _state.value = LessonUiState(stage = Stage.Loading, ref = _state.value.ref, micAvailable = _state.value.micAvailable)
         loadJob = viewModelScope.launch {
             try {
                 val ref = container.curriculum.load().lesson(lessonId)
@@ -67,7 +79,13 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
                 _state.update { it.copy(ref = ref) }
                 val lesson = container.lessonRepository.load(ref, forceRefresh)
                 session = PracticeSession(lesson, container.tutor)
-                _state.value = LessonUiState(stage = Stage.Explain, ref = ref, lesson = lesson, total = lesson.exercises.size)
+                _state.value = LessonUiState(
+                    stage = Stage.Explain,
+                    ref = ref,
+                    lesson = lesson,
+                    total = lesson.exercises.size,
+                    micAvailable = _state.value.micAvailable,
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: AiException) {
@@ -127,8 +145,68 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
         }
     }
 
+    /** play reads the text aloud. Playing the same audio again stops it. */
+    fun play(text: String, slow: Boolean = false) {
+        val key = audioKey(text, slow)
+        if (_state.value.voiceBusy == key) {
+            stopVoice()
+            return
+        }
+        stopVoice()
+        val token = ++voiceToken
+        _state.update { it.copy(voiceBusy = key, voiceNote = null) }
+        voiceJob = viewModelScope.launch {
+            try {
+                val result = container.speechSynthesizer.speak(text, slow)
+                _state.update { it.copy(voiceNote = result.note) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: SpeechException) {
+                _state.update { it.copy(voiceNote = e.message) }
+            } finally {
+                _state.update { if (voiceToken == token) it.copy(voiceBusy = null) else it }
+            }
+        }
+    }
+
+    /** listen records the learner and puts the transcript in the answer box, where it can be fixed before checking. */
+    fun listen() {
+        if (_state.value.listening) {
+            stopVoice()
+            return
+        }
+        stopVoice()
+        val token = ++voiceToken
+        _state.update { it.copy(listening = true, voiceNote = null) }
+        voiceJob = viewModelScope.launch {
+            try {
+                val heard = container.speechRecognizer.listen()
+                if (heard == null) {
+                    _state.update { it.copy(voiceNote = "I did not catch that. Tap the microphone and try again.") }
+                } else {
+                    _state.update { it.copy(input = heard) }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: SpeechException) {
+                _state.update { it.copy(voiceNote = e.message) }
+            } finally {
+                _state.update { if (voiceToken == token) it.copy(listening = false) else it }
+            }
+        }
+    }
+
+    fun micDenied() = _state.update { it.copy(voiceNote = "Allow the microphone to speak your answers, or type them.") }
+
+    fun stopVoice() {
+        voiceJob?.cancel()
+        voiceJob = null
+        _state.update { it.copy(voiceBusy = null, listening = false) }
+    }
+
     // rebuilds the screen state from the session for the given stage and clears per-exercise input
     private fun publish(stage: Stage) {
+        stopVoice()
         val s = session ?: return
         _state.update {
             it.copy(
@@ -142,8 +220,14 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
                 correct = s.correct,
                 mistakes = s.mistakes,
                 ask = AskState(),
+                voiceNote = null,
             )
         }
+    }
+
+    companion object {
+        /** audioKey identifies one audio request, so a button can show that its own audio is loading. */
+        fun audioKey(text: String, slow: Boolean) = "${if (slow) "slow" else "normal"}|$text"
     }
 
     private fun fail(message: String) {

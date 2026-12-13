@@ -1,6 +1,7 @@
 package dev.openlingo.shared.ai
 
 import dev.openlingo.shared.domain.Exercise
+import dev.openlingo.shared.domain.ExerciseType
 import dev.openlingo.shared.domain.Lesson
 import dev.openlingo.shared.domain.LessonRef
 
@@ -15,9 +16,12 @@ object PromptBuilder {
           "id": "<lesson id from the request>",
           "title": "<lesson title>",
           "explanation": "<grammar explanation in English, 120 to 250 words, with Czech examples and their translations>",
+          "examples": [
+            { "cs": "<short Czech sentence that uses the grammar>", "en": "<English translation>" }
+          ],
           "exercises": [
             {
-              "type": "MULTIPLE_CHOICE | TRANSLATE_TO_CZECH | TRANSLATE_TO_ENGLISH | FILL_ENDING",
+              "type": "MULTIPLE_CHOICE | TRANSLATE_TO_CZECH | TRANSLATE_TO_ENGLISH | FILL_ENDING | LISTEN_AND_TYPE | SPEAK",
               "prompt": "<the question>",
               "choices": ["<only for MULTIPLE_CHOICE, 3 to 4 options, one of them equal to answer>"],
               "answer": "<the single correct answer>",
@@ -27,7 +31,12 @@ object PromptBuilder {
         }
 
         Rules:
+        - Write 3 to 5 examples. They are read aloud, so keep each to at most 8 words.
         - Write 8 to 10 exercises that practise the grammar points of the request.
+        - Include one LISTEN_AND_TYPE exercise. Its prompt is "Listen and type what you hear." and its answer is
+          the Czech sentence that is read aloud. The prompt must not contain the sentence.
+        - Include one SPEAK exercise. Its prompt is "Say in Czech: <English sentence>" and its answer is the Czech
+          sentence. Keep the sentence at most 8 words.
         - Write Czech with correct diacritics.
         - Keep vocabulary at the requested CEFR level.
     """.trimIndent()
@@ -49,6 +58,10 @@ object PromptBuilder {
 
     fun judgePrompt(exercise: Exercise, given: String): String = buildString {
         appendLine("Exercise: ${exercise.prompt}")
+        if (exercise.type == ExerciseType.SPEAK) {
+            // a recognizer writes what it heard, so its spelling of punctuation, capitals and numbers is not the learner's
+            appendLine("The learner's answer was transcribed from speech. Ignore punctuation, capital letters, and whether numbers are written as digits or words.")
+        }
         appendLine("Expected answer: ${exercise.answer}")
         append("Learner's answer: $given")
     }

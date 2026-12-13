@@ -8,7 +8,11 @@ The model list is fetched live from the service, so no model names are hard-code
 
 ## Status
 
-Phase 1. Opening a lesson makes the selected AI model write a grammar explanation and 8 to 10 exercises. The lesson is saved on the phone, so it is only generated once. You then practise typed and multiple choice exercises. Wrong answers are explained, a typed answer in another valid wording can be accepted by the tutor, and an "Ask why" box takes follow-up questions. Voice is not wired up yet.
+Phase 2. Opening a lesson makes the selected AI model write a grammar explanation and 8 to 10 exercises. The lesson is saved on the phone, so it is only generated once. You then practise typed and multiple choice exercises. Wrong answers are explained, a typed answer in another valid wording can be accepted by the tutor, and an "Ask why" box takes follow-up questions.
+
+Voice: the example sentences and correct answers can be played, at normal or slow speed. Lessons include a listen-and-type and a speak-aloud exercise. Speaking uses the phone's speech recognizer (`cs-CZ`) and asks for the microphone permission when first used. The transcript lands in the answer box, so a misheard word can be fixed before checking.
+
+The AI voice model is picked from the live model list, on the Voice tab of the model picker. Clips are cached on the phone. If the AI voice is not available (no key, no connection, quota used up), the phone's own Czech voice is used, which needs a Czech voice installed in the phone's text-to-speech settings.
 
 | Phase | Scope |
 |---|---|

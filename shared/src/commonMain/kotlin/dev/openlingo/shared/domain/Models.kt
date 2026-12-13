@@ -35,7 +35,13 @@ data class Lesson(
     val title: String,
     val explanation: String,
     val exercises: List<Exercise>,
+    // lessons cached before voice support have no examples
+    val examples: List<Example> = emptyList(),
 )
+
+/** Example is a Czech sentence with its translation. The lesson screen can read it aloud. */
+@Serializable
+data class Example(val cs: String, val en: String = "")
 
 @Serializable
 data class Exercise(

@@ -60,6 +60,13 @@ class PrefsSettingsStore(context: Context) : SettingsStore {
         prefs.edit().putString("model_$providerId", modelId).apply()
     }
 
+    override suspend fun selectedSpeechModel(providerId: String): String? =
+        withContext(Dispatchers.IO) { prefs.getString("speech_model_$providerId", null) }
+
+    override suspend fun setSelectedSpeechModel(providerId: String, modelId: String) = withContext(Dispatchers.IO) {
+        prefs.edit().putString("speech_model_$providerId", modelId).apply()
+    }
+
     private companion object {
         const val PROVIDER = "selected_provider"
     }

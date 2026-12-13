@@ -10,13 +10,18 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+@OptIn(ExperimentalEncodingApi::class)
 class GeminiProviderTest {
     private fun provider(
         status: HttpStatusCode,
@@ -61,7 +66,7 @@ class GeminiProviderTest {
     }
 
     @Test
-    fun listModelsKeepsTextModelsAndDropsTheRest() = runTest {
+    fun listModelsKeepsTextAndSpeechModelsAndDropsTheRest() = runTest {
         val body = """
             {"models": [
               {"name": "models/gemini-a", "displayName": "Gemini A", "supportedGenerationMethods": ["generateContent", "countTokens"]},
@@ -75,7 +80,14 @@ class GeminiProviderTest {
 
         val models = provider(HttpStatusCode.OK, body) { seen = it }.listModels("secret")
 
-        assertEquals(listOf(AiModel("gemini-a", "Gemini A"), AiModel("gemini-b", "gemini-b")), models)
+        assertEquals(
+            listOf(
+                AiModel("gemini-a", "Gemini A"),
+                AiModel("gemini-a-tts", "Gemini A TTS", ModelKind.SPEECH),
+                AiModel("gemini-b", "gemini-b"),
+            ),
+            models,
+        )
         assertEquals("secret", seen?.headers?.get("x-goog-api-key"))
     }
 
@@ -160,5 +172,165 @@ class GeminiProviderTest {
 
         assertEquals("https://aistudio.google.com/app/apikey", help.consoleUrl)
         assertNotNull(help.steps.firstOrNull())
+    }
+
+    private fun audioReply(bytes: ByteArray, mime: String = "audio/L16;codec=pcm;rate=24000") =
+        """{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"$mime","data":"${Base64.encode(bytes)}"}}]}}]}"""
+
+    @Test
+    fun synthesizeAsksForAudioWithAPrebuiltVoice() = runTest {
+        var seen: HttpRequestData? = null
+
+        provider(HttpStatusCode.OK, audioReply(byteArrayOf(1, 0, 2, 0))) { seen = it }
+            .synthesize("secret", "voice-model", "Jsem doma.")
+
+        assertEquals("/v1beta/models/voice-model:generateContent", seen?.url?.encodedPath)
+        assertEquals("secret", seen?.headers?.get("x-goog-api-key"))
+        val sent = (seen?.body as TextContent).text.replace(" ", "")
+        assertTrue(sent.contains(""""responseModalities":["AUDIO"]"""))
+        assertTrue(sent.contains(""""prebuiltVoiceConfig":{"voiceName":"Kore"}"""))
+        assertTrue(sent.contains("Jsemdoma."))
+    }
+
+    @Test
+    fun synthesizeReturnsTheDecodedPcm() = runTest {
+        val clip = provider(HttpStatusCode.OK, audioReply(byteArrayOf(1, 0, 2, 0), "audio/L16;rate=16000"))
+            .synthesize("k", "m", "Ahoj")
+
+        assertContentEquals(byteArrayOf(1, 0, 2, 0), clip.pcm)
+        assertEquals(16_000, clip.sampleRate)
+    }
+
+    @Test
+    fun synthesizeTriesTheOtherVoiceShapeAfterABadRequest() = runTest {
+        val bodies = mutableListOf<String>()
+        val engine = MockEngine { request ->
+            bodies += (request.body as TextContent).text
+            if (bodies.size == 1) {
+                respond("{}", HttpStatusCode.BadRequest, headersOf(HttpHeaders.ContentType, "application/json"))
+            } else {
+                respond(audioReply(byteArrayOf(5, 0)), HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+            }
+        }
+
+        val clip = GeminiProvider(HttpClient(engine), "https://example.test/v1beta").synthesize("k", "m", "Ahoj")
+
+        assertContentEquals(byteArrayOf(5, 0), clip.pcm)
+        assertEquals(2, bodies.size)
+        assertTrue(bodies[0].contains("prebuiltVoiceConfig"))
+        assertFalse(bodies[1].contains("prebuiltVoiceConfig"))
+        assertTrue(bodies[1].contains(""""voice":"Kore""""))
+    }
+
+    @Test
+    fun synthesizeDoesNotRetryOtherErrors() = runTest {
+        var calls = 0
+        val engine = MockEngine {
+            calls++
+            respond("{}", HttpStatusCode.TooManyRequests, headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+
+        val e = assertFailsWith<AiException> {
+            GeminiProvider(HttpClient(engine), "https://example.test/v1beta").synthesize("k", "m", "Ahoj")
+        }
+
+        assertEquals(AiFailure.QuotaExceeded, e.reason)
+        assertEquals(1, calls)
+    }
+
+    @Test
+    fun synthesizeRejectsAReplyWithoutAudio() = runTest {
+        val e = assertFailsWith<AiException> {
+            provider(HttpStatusCode.OK, """{"candidates":[{"content":{"parts":[{"text":"hi"}]}}]}""")
+                .synthesize("k", "m", "Ahoj")
+        }
+
+        assertEquals(AiFailure.MalformedResponse, e.reason)
+    }
+
+    @Test
+    fun defaultSpeechModelPrefersTheFullFlashModelOverTheLiteOne() {
+        val p = provider(HttpStatusCode.OK)
+        val models = listOf(
+            AiModel("x-pro-tts", "p", ModelKind.SPEECH),
+            AiModel("x-flash-lite-tts", "l", ModelKind.SPEECH),
+            AiModel("x-flash-tts", "f", ModelKind.SPEECH),
+        )
+
+        assertEquals("x-flash-tts", p.defaultSpeechModel(models)?.id)
+        assertEquals("x-flash-lite-tts", p.defaultSpeechModel(models.filter { "lite" in it.id || "pro" in it.id })?.id)
+        assertEquals("x-pro-tts", p.defaultSpeechModel(models.filter { "pro" in it.id })?.id)
+        assertNull(p.defaultSpeechModel(emptyList()))
+    }
+
+    private val textReply = """{"candidates":[{"content":{"parts":[{"text":"{\"ok\":true}"}]}}]}"""
+    private val overloaded = """{"error":{"code":503,"message":"The model is overloaded. Please try again later.","status":"UNAVAILABLE"}}"""
+
+    // answers with the given statuses in order, then with the last one again
+    private fun sequence(vararg replies: Pair<HttpStatusCode, String>, calls: MutableList<Int> = mutableListOf()): GeminiProvider {
+        val engine = MockEngine {
+            val (status, body) = replies[minOf(calls.size, replies.size - 1)]
+            calls += status.value
+            respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+        return GeminiProvider(HttpClient(engine), "https://example.test/v1beta")
+    }
+
+    @Test
+    fun generateJsonRetriesATransientServerError() = runTest {
+        val calls = mutableListOf<Int>()
+        val p = sequence(
+            HttpStatusCode.ServiceUnavailable to overloaded,
+            HttpStatusCode.InternalServerError to "{}",
+            HttpStatusCode.OK to textReply,
+            calls = calls,
+        )
+
+        val text = p.generateJson("k", "m", "s", "p")
+
+        assertEquals("""{"ok":true}""", text)
+        assertEquals(listOf(503, 500, 200), calls)
+    }
+
+    @Test
+    fun generateJsonGivesUpAfterThreeAttemptsAndSaysWhatGoogleReported() = runTest {
+        val calls = mutableListOf<Int>()
+        val p = sequence(HttpStatusCode.ServiceUnavailable to overloaded, calls = calls)
+
+        val e = assertFailsWith<AiException> { p.generateJson("k", "m", "s", "p") }
+
+        assertEquals(AiFailure.TemporaryFailure, e.reason)
+        assertEquals(3, calls.size)
+        assertTrue(e.message.orEmpty().contains("HTTP 503: The model is overloaded."))
+    }
+
+    @Test
+    fun generateJsonDoesNotRetryOtherErrors() = runTest {
+        for (status in listOf(HttpStatusCode.BadRequest, HttpStatusCode.TooManyRequests, HttpStatusCode.NotFound)) {
+            val calls = mutableListOf<Int>()
+
+            assertFailsWith<AiException> { sequence(status to "{}", calls = calls).generateJson("k", "m", "s", "p") }
+
+            assertEquals(1, calls.size, "status ${status.value}")
+        }
+    }
+
+    @Test
+    fun errorsWithoutAGoogleMessageStillShowTheStatus() = runTest {
+        val e = assertFailsWith<AiException> {
+            provider(HttpStatusCode.BadRequest, "<html>nope</html>").generateJson("k", "m", "s", "p")
+        }
+
+        assertEquals(AiFailure.Unknown, e.reason)
+        assertTrue(e.message.orEmpty().endsWith("(HTTP 400)"))
+    }
+
+    @Test
+    fun aVeryLongGoogleMessageIsShortened() = runTest {
+        val body = """{"error":{"message":"${"x".repeat(1000)}"}}"""
+
+        val e = assertFailsWith<AiException> { provider(HttpStatusCode.BadRequest, body).generateJson("k", "m", "s", "p") }
+
+        assertTrue(e.message.orEmpty().length < 400)
     }
 }

@@ -2,6 +2,7 @@ package dev.openlingo.app
 
 import android.content.Context
 import dev.openlingo.app.storage.EncryptedApiKeyStore
+import dev.openlingo.app.storage.FileAudioCache
 import dev.openlingo.app.storage.FileLessonCache
 import dev.openlingo.app.storage.PrefsModelListCache
 import dev.openlingo.app.storage.PrefsSettingsStore
@@ -15,9 +16,12 @@ import dev.openlingo.shared.curriculum.CurriculumRepository
 import dev.openlingo.shared.lesson.LessonRepository
 import dev.openlingo.shared.storage.ApiKeyStore
 import dev.openlingo.shared.storage.SettingsStore
-import dev.openlingo.shared.voice.NoOpSpeechRecognizer
-import dev.openlingo.shared.voice.NoOpSpeechSynthesizer
+import dev.openlingo.app.voice.AndroidSpeechRecognizer
+import dev.openlingo.app.voice.AndroidSpeechSynthesizer
+import dev.openlingo.app.voice.AudioPlayer
+import dev.openlingo.app.voice.DeviceSpeaker
 import dev.openlingo.shared.voice.SpeechRecognizer
+import dev.openlingo.shared.voice.SpeechService
 import dev.openlingo.shared.voice.SpeechSynthesizer
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -64,9 +68,12 @@ class AppContainer(context: Context) {
         }
     }
 
-    // replaced by real implementations in phase 2
-    val speechSynthesizer: SpeechSynthesizer = NoOpSpeechSynthesizer
-    val speechRecognizer: SpeechRecognizer = NoOpSpeechRecognizer
+    val speechSynthesizer: SpeechSynthesizer = AndroidSpeechSynthesizer(
+        SpeechService(providers, apiKeyStore, settingsStore, catalog, FileAudioCache(appContext)),
+        AudioPlayer(),
+        DeviceSpeaker(appContext),
+    )
+    val speechRecognizer: SpeechRecognizer = AndroidSpeechRecognizer(appContext)
 
     init {
         appScope.launch { catalog.restore() }
