@@ -262,4 +262,75 @@ class GeminiProviderTest {
         assertEquals("x-pro-tts", p.defaultSpeechModel(models.filter { "pro" in it.id })?.id)
         assertNull(p.defaultSpeechModel(emptyList()))
     }
+
+    private val textReply = """{"candidates":[{"content":{"parts":[{"text":"{\"ok\":true}"}]}}]}"""
+    private val overloaded = """{"error":{"code":503,"message":"The model is overloaded. Please try again later.","status":"UNAVAILABLE"}}"""
+
+    // answers with the given statuses in order, then with the last one again
+    private fun sequence(vararg replies: Pair<HttpStatusCode, String>, calls: MutableList<Int> = mutableListOf()): GeminiProvider {
+        val engine = MockEngine {
+            val (status, body) = replies[minOf(calls.size, replies.size - 1)]
+            calls += status.value
+            respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+        return GeminiProvider(HttpClient(engine), "https://example.test/v1beta")
+    }
+
+    @Test
+    fun generateJsonRetriesATransientServerError() = runTest {
+        val calls = mutableListOf<Int>()
+        val p = sequence(
+            HttpStatusCode.ServiceUnavailable to overloaded,
+            HttpStatusCode.InternalServerError to "{}",
+            HttpStatusCode.OK to textReply,
+            calls = calls,
+        )
+
+        val text = p.generateJson("k", "m", "s", "p")
+
+        assertEquals("""{"ok":true}""", text)
+        assertEquals(listOf(503, 500, 200), calls)
+    }
+
+    @Test
+    fun generateJsonGivesUpAfterThreeAttemptsAndSaysWhatGoogleReported() = runTest {
+        val calls = mutableListOf<Int>()
+        val p = sequence(HttpStatusCode.ServiceUnavailable to overloaded, calls = calls)
+
+        val e = assertFailsWith<AiException> { p.generateJson("k", "m", "s", "p") }
+
+        assertEquals(AiFailure.TemporaryFailure, e.reason)
+        assertEquals(3, calls.size)
+        assertTrue(e.message.orEmpty().contains("HTTP 503: The model is overloaded."))
+    }
+
+    @Test
+    fun generateJsonDoesNotRetryOtherErrors() = runTest {
+        for (status in listOf(HttpStatusCode.BadRequest, HttpStatusCode.TooManyRequests, HttpStatusCode.NotFound)) {
+            val calls = mutableListOf<Int>()
+
+            assertFailsWith<AiException> { sequence(status to "{}", calls = calls).generateJson("k", "m", "s", "p") }
+
+            assertEquals(1, calls.size, "status ${status.value}")
+        }
+    }
+
+    @Test
+    fun errorsWithoutAGoogleMessageStillShowTheStatus() = runTest {
+        val e = assertFailsWith<AiException> {
+            provider(HttpStatusCode.BadRequest, "<html>nope</html>").generateJson("k", "m", "s", "p")
+        }
+
+        assertEquals(AiFailure.Unknown, e.reason)
+        assertTrue(e.message.orEmpty().endsWith("(HTTP 400)"))
+    }
+
+    @Test
+    fun aVeryLongGoogleMessageIsShortened() = runTest {
+        val body = """{"error":{"message":"${"x".repeat(1000)}"}}"""
+
+        val e = assertFailsWith<AiException> { provider(HttpStatusCode.BadRequest, body).generateJson("k", "m", "s", "p") }
+
+        assertTrue(e.message.orEmpty().length < 400)
+    }
 }
