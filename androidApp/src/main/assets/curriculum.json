@@ -1,0 +1,61 @@
+{
+  "units": [
+    {
+      "id": "u1",
+      "title": "Základy",
+      "summary": "Greetings, introductions and the verb být (to be).",
+      "lessons": [
+        {
+          "id": "u1-greetings",
+          "title": "Greetings and politeness",
+          "level": "A1",
+          "grammarFocus": ["formal vs informal address (ty / vy)", "common greetings by time of day"]
+        },
+        {
+          "id": "u1-byt",
+          "title": "The verb být",
+          "level": "A1",
+          "grammarFocus": ["present tense of být", "negation with ne-", "word order in short statements"]
+        }
+      ]
+    },
+    {
+      "id": "u2",
+      "title": "Lidé a věci",
+      "summary": "People and things: gender, pronouns and simple plurals.",
+      "lessons": [
+        {
+          "id": "u2-gender",
+          "title": "Gender of nouns",
+          "level": "A1",
+          "grammarFocus": ["masculine, feminine and neuter", "guessing gender from endings"]
+        },
+        {
+          "id": "u2-pronouns",
+          "title": "Personal pronouns",
+          "level": "A1",
+          "grammarFocus": ["já, ty, on, ona, ono, my, vy, oni", "dropping the subject pronoun"]
+        }
+      ]
+    },
+    {
+      "id": "u3",
+      "title": "Jídlo",
+      "summary": "Food and drink, ordering, and your first look at the accusative case.",
+      "lessons": [
+        {
+          "id": "u3-ordering",
+          "title": "Ordering food",
+          "level": "A1",
+          "grammarFocus": ["accusative singular of feminine nouns (-a to -u)", "chtít and dát si"]
+        },
+        {
+          "id": "u3-numbers",
+          "title": "Numbers 1 to 10",
+          "level": "A1",
+          "grammarFocus": ["cardinal numbers 1 to 10", "pronunciation of ř, č and š"]
+        }
+      ]
+    }
+  ]
+}

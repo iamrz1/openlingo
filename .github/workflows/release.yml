@@ -1,0 +1,104 @@
+name: Release
+
+# Conventional-commits-driven release pipeline:
+#   1. Every push to main lets release-please update a standing "Release PR"
+#      (version bump + CHANGELOG.md) derived from commit messages since the
+#      last release (feat: -> minor, fix: -> patch, "BREAKING CHANGE:" -> major).
+#   2. Merging that PR creates a GitHub Release + git tag.
+#   3. build-apk then builds the release APK for that tag and attaches it to
+#      the release in this repo (the repo is public, so no mirror is needed).
+on:
+  push:
+    branches: [main]
+  # Manual escape hatch: rebuild and re-attach the APK for an existing tag.
+  # Needed when build-apk fails after release-please already created the tag
+  # (its own run is then done, and a plain push does not retrigger it).
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Existing release tag to build and attach the APK to (e.g. v0.1.0)."
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          release-type: simple
+
+  build-apk:
+    needs: release-please
+    if: ${{ always() && (needs.release-please.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: resolve_tag
+        run: |
+          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || needs.release-please.outputs.tag_name }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.resolve_tag.outputs.tag }}
+
+      # Pin a known-good JDK instead of trusting the runner's default, which
+      # has changed under flixr's builds before.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Without the secrets the APK is signed with the debug key. That installs
+      # fine, but updating over a build signed with another key needs an
+      # uninstall first. Add the secrets before sharing the APK widely.
+      - name: Restore release signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::warning::no signing secrets set, the APK will be signed with the debug key"
+            exit 0
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release.keystore.jks
+          cat > key.properties <<EOF
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=release.keystore.jks
+          EOF
+
+      # The version name follows the tag. The version code is the run number,
+      # which only ever grows, so each build can update the previous one.
+      - name: Build release APK
+        run: |
+          TAG="${{ steps.resolve_tag.outputs.tag }}"
+          ./gradlew :androidApp:assembleRelease \
+            -PversionName="${TAG#v}" \
+            -PversionCode="${{ github.run_number }}"
+
+      - name: Name the APK
+        run: |
+          TAG="${{ steps.resolve_tag.outputs.tag }}"
+          mkdir -p dist
+          cp androidApp/build/outputs/apk/release/androidApp-release.apk "dist/openlingo-${TAG#v}.apk"
+          ls -l dist
+
+      - name: Attach the APK to the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ steps.resolve_tag.outputs.tag }}" dist/*.apk --clobber
