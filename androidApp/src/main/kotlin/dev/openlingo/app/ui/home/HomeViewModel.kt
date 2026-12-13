@@ -23,7 +23,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     /** refresh reloads the curriculum and re-checks the key, e.g. after returning from Settings. */
     fun refresh() {
         viewModelScope.launch {
-            val hasKey = container.apiKeyStore.get() != null
+            val hasKey = container.hasKey()
             _state.value = try {
                 HomeUiState(container.curriculum.load(), hasKey)
             } catch (e: CancellationException) {

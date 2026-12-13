@@ -3,7 +3,7 @@ package dev.openlingo.app.ui.lesson
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.openlingo.app.AppContainer
-import dev.openlingo.shared.ai.GeminiException
+import dev.openlingo.shared.ai.AiException
 import dev.openlingo.shared.domain.Exercise
 import dev.openlingo.shared.domain.Lesson
 import dev.openlingo.shared.domain.LessonRef
@@ -70,7 +70,7 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
                 _state.value = LessonUiState(stage = Stage.Explain, ref = ref, lesson = lesson, total = lesson.exercises.size)
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: GeminiException) {
+            } catch (e: AiException) {
                 fail(e.message ?: "The lesson could not be created.")
             } catch (e: Exception) {
                 fail("The lesson could not be loaded.")
@@ -120,7 +120,7 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
                 AskState(question = "", answer = answer)
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: GeminiException) {
+            } catch (e: AiException) {
                 AskState(question = question, error = e.message)
             }
             _state.update { it.copy(ask = ask) }

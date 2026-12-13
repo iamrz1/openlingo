@@ -21,7 +21,7 @@ private class JudgementDto(val acceptable: Boolean, val explanation: String = ""
 @Serializable
 private class AnswerDto(val answer: String)
 
-class GeminiTutor(private val session: GeminiSession) : Tutor {
+class AiTutor(private val session: AiSession) : Tutor {
     override suspend fun judge(exercise: Exercise, given: String): Judgement {
         val raw = session.generateJson(PromptBuilder.judgeSystemInstruction(), PromptBuilder.judgePrompt(exercise, given))
         val dto = decode(JudgementDto.serializer(), raw)
@@ -34,7 +34,7 @@ class GeminiTutor(private val session: GeminiSession) : Tutor {
             PromptBuilder.askWhyPrompt(lesson, exercise, question),
         )
         return decode(AnswerDto.serializer(), raw).answer.ifBlank {
-            throw GeminiException(GeminiFailure.MalformedResponse, "Gemini returned an empty answer.")
+            throw AiException(AiFailure.MalformedResponse, "The AI returned an empty answer.")
         }
     }
 
@@ -42,7 +42,7 @@ class GeminiTutor(private val session: GeminiSession) : Tutor {
         try {
             json.decodeFromString(serializer, stripFence(raw))
         } catch (e: IllegalArgumentException) {
-            throw GeminiException(GeminiFailure.MalformedResponse, "Gemini returned an answer the app could not read.", e)
+            throw AiException(AiFailure.MalformedResponse, "The AI returned an answer the app could not read.", e)
         }
 }
 

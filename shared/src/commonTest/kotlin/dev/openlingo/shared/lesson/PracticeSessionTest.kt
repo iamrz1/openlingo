@@ -1,8 +1,8 @@
 package dev.openlingo.shared.lesson
 
 import dev.openlingo.shared.FakeTutor
-import dev.openlingo.shared.ai.GeminiException
-import dev.openlingo.shared.ai.GeminiFailure
+import dev.openlingo.shared.ai.AiException
+import dev.openlingo.shared.ai.AiFailure
 import dev.openlingo.shared.ai.Judgement
 import dev.openlingo.shared.domain.Exercise
 import dev.openlingo.shared.domain.ExerciseType
@@ -93,7 +93,7 @@ class PracticeSessionTest {
 
     @Test
     fun fallsBackToTheShippedExplanationWhenTheTutorFails() = runTest {
-        val tutor = FakeTutor(GeminiException(GeminiFailure.Offline, "offline"))
+        val tutor = FakeTutor(AiException(AiFailure.Offline, "offline"))
         val session = PracticeSession(lesson, tutor)
         session.submit("je")
         session.next()

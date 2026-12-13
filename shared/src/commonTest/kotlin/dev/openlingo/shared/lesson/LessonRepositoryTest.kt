@@ -1,11 +1,11 @@
 package dev.openlingo.shared.lesson
 
 import dev.openlingo.shared.FakeCache
-import dev.openlingo.shared.FakeGemini
+import dev.openlingo.shared.FakeProvider
 import dev.openlingo.shared.FakeKeyStore
 import dev.openlingo.shared.LESSON_JSON
-import dev.openlingo.shared.ai.GeminiException
-import dev.openlingo.shared.ai.GeminiFailure
+import dev.openlingo.shared.ai.AiException
+import dev.openlingo.shared.ai.AiFailure
 import dev.openlingo.shared.domain.LessonRef
 import dev.openlingo.shared.session
 import kotlinx.coroutines.test.runTest
@@ -19,7 +19,7 @@ class LessonRepositoryTest {
 
     @Test
     fun generatesAndCachesALesson() = runTest {
-        val gemini = FakeGemini(LESSON_JSON)
+        val gemini = FakeProvider(LESSON_JSON)
         val cache = FakeCache()
         val repo = LessonRepository(session(gemini), cache)
 
@@ -36,7 +36,7 @@ class LessonRepositoryTest {
 
     @Test
     fun secondLoadComesFromTheCache() = runTest {
-        val gemini = FakeGemini(LESSON_JSON)
+        val gemini = FakeProvider(LESSON_JSON)
         val repo = LessonRepository(session(gemini), FakeCache())
 
         repo.load(ref)
@@ -47,7 +47,7 @@ class LessonRepositoryTest {
 
     @Test
     fun forceRefreshWritesANewVersion() = runTest {
-        val gemini = FakeGemini(LESSON_JSON, LESSON_JSON.replace("Být means to be.", "New text."))
+        val gemini = FakeProvider(LESSON_JSON, LESSON_JSON.replace("Být means to be.", "New text."))
         val repo = LessonRepository(session(gemini), FakeCache())
 
         repo.load(ref)
@@ -59,22 +59,22 @@ class LessonRepositoryTest {
     }
 
     @Test
-    fun withoutAKeyItFailsBeforeCallingGemini() = runTest {
-        val gemini = FakeGemini()
+    fun withoutAKeyItFailsBeforeCallingTheProvider() = runTest {
+        val gemini = FakeProvider()
         val repo = LessonRepository(session(gemini, keys = FakeKeyStore(key = null)), FakeCache())
 
-        val e = assertFailsWith<GeminiException> { repo.load(ref) }
+        val e = assertFailsWith<AiException> { repo.load(ref) }
 
-        assertEquals(GeminiFailure.MissingKey, e.reason)
+        assertEquals(AiFailure.MissingKey, e.reason)
         assertEquals(0, gemini.calls.size)
     }
 
     @Test
     fun anUnusableLessonIsNotCached() = runTest {
         val cache = FakeCache()
-        val repo = LessonRepository(session(FakeGemini("not json")), cache)
+        val repo = LessonRepository(session(FakeProvider("not json")), cache)
 
-        assertFailsWith<GeminiException> { repo.load(ref) }
+        assertFailsWith<AiException> { repo.load(ref) }
 
         assertTrue(cache.lessons.isEmpty())
     }

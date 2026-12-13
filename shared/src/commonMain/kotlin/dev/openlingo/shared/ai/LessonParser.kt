@@ -8,7 +8,7 @@ private val json = Json { ignoreUnknownKeys = true }
 
 /**
  * parseLesson decodes and validates the JSON text of a generated lesson.
- * It throws [GeminiException] with [GeminiFailure.MalformedResponse] if the text is unusable.
+ * It throws [AiException] with [AiFailure.MalformedResponse] if the text is unusable.
  */
 fun parseLesson(raw: String): Lesson {
     val lesson = try {
@@ -28,4 +28,4 @@ fun parseLesson(raw: String): Lesson {
 }
 
 private fun malformed(message: String, cause: Throwable? = null) =
-    GeminiException(GeminiFailure.MalformedResponse, message, cause)
+    AiException(AiFailure.MalformedResponse, message, cause)

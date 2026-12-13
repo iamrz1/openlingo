@@ -1,6 +1,6 @@
 package dev.openlingo.shared.ai
 
-import dev.openlingo.shared.FakeGemini
+import dev.openlingo.shared.FakeProvider
 import dev.openlingo.shared.domain.Exercise
 import dev.openlingo.shared.domain.ExerciseType
 import dev.openlingo.shared.domain.Lesson
@@ -17,9 +17,9 @@ class TutorTest {
 
     @Test
     fun judgeReadsTheVerdictAndSendsTheAnswerToCheck() = runTest {
-        val gemini = FakeGemini("""{"acceptable": true, "explanation": "Also fine."}""")
+        val gemini = FakeProvider("""{"acceptable": true, "explanation": "Also fine."}""")
 
-        val judgement = GeminiTutor(session(gemini)).judge(exercise, "Já jsem doma.")
+        val judgement = AiTutor(session(gemini)).judge(exercise, "Já jsem doma.")
 
         assertEquals(Judgement(true, "Also fine."), judgement)
         val prompt = gemini.calls.single().prompt
@@ -29,27 +29,27 @@ class TutorTest {
 
     @Test
     fun judgeAcceptsAFencedReply() = runTest {
-        val gemini = FakeGemini("```json\n{\"acceptable\": false, \"explanation\": \"Wrong form.\"}\n```")
+        val gemini = FakeProvider("```json\n{\"acceptable\": false, \"explanation\": \"Wrong form.\"}\n```")
 
-        val judgement = GeminiTutor(session(gemini)).judge(exercise, "Je doma.")
+        val judgement = AiTutor(session(gemini)).judge(exercise, "Je doma.")
 
         assertEquals(Judgement(false, "Wrong form."), judgement)
     }
 
     @Test
     fun judgeRejectsAReplyThatIsNotJson() = runTest {
-        val e = assertFailsWith<GeminiException> {
-            GeminiTutor(session(FakeGemini("Sure, it is fine."))).judge(exercise, "x")
+        val e = assertFailsWith<AiException> {
+            AiTutor(session(FakeProvider("Sure, it is fine."))).judge(exercise, "x")
         }
 
-        assertEquals(GeminiFailure.MalformedResponse, e.reason)
+        assertEquals(AiFailure.MalformedResponse, e.reason)
     }
 
     @Test
     fun askWhyReturnsTheAnswerAndSendsTheLessonContext() = runTest {
-        val gemini = FakeGemini("""{"answer": "Because být is irregular."}""")
+        val gemini = FakeProvider("""{"answer": "Because být is irregular."}""")
 
-        val answer = GeminiTutor(session(gemini)).askWhy(lesson, exercise, "Why jsem?")
+        val answer = AiTutor(session(gemini)).askWhy(lesson, exercise, "Why jsem?")
 
         assertEquals("Because být is irregular.", answer)
         val prompt = gemini.calls.single().prompt
@@ -59,10 +59,10 @@ class TutorTest {
 
     @Test
     fun askWhyRejectsAnEmptyAnswer() = runTest {
-        val e = assertFailsWith<GeminiException> {
-            GeminiTutor(session(FakeGemini("""{"answer": "  "}"""))).askWhy(lesson, null, "Why?")
+        val e = assertFailsWith<AiException> {
+            AiTutor(session(FakeProvider("""{"answer": "  "}"""))).askWhy(lesson, null, "Why?")
         }
 
-        assertEquals(GeminiFailure.MalformedResponse, e.reason)
+        assertEquals(AiFailure.MalformedResponse, e.reason)
     }
 }

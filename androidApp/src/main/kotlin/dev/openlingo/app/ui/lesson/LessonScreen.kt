@@ -37,13 +37,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.openlingo.shared.domain.Exercise
+import dev.openlingo.app.ModelController
+import dev.openlingo.app.ui.ModelPickerChip
 import dev.openlingo.shared.domain.ExerciseType
 import dev.openlingo.shared.lesson.Feedback
 import dev.openlingo.shared.lesson.Outcome
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LessonScreen(viewModel: LessonViewModel, onBack: () -> Unit) {
+fun LessonScreen(viewModel: LessonViewModel, models: ModelController, onOpenSettings: () -> Unit, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -51,6 +53,8 @@ fun LessonScreen(viewModel: LessonViewModel, onBack: () -> Unit) {
             TopAppBar(
                 title = { Text(state.ref?.title ?: "Lesson") },
                 navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                // the lesson, the tutor and "Ask why" all call the AI, so the model can be switched here
+                actions = { ModelPickerChip(models, Modifier.padding(end = 8.dp)) },
             )
         },
     ) { padding ->
@@ -64,7 +68,11 @@ fun LessonScreen(viewModel: LessonViewModel, onBack: () -> Unit) {
         ) {
             when (state.stage) {
                 Stage.Loading -> Loading()
-                Stage.Failed -> Failed(state.error.orEmpty(), onRetry = { viewModel.load(forceRefresh = false) })
+                Stage.Failed -> Failed(
+                    state.error.orEmpty(),
+                    onRetry = { viewModel.load(forceRefresh = false) },
+                    onOpenSettings = onOpenSettings,
+                )
                 Stage.Explain -> Explanation(state, onStart = viewModel::startPractice, onRegenerate = { viewModel.load(forceRefresh = true) })
                 Stage.Practice -> Practice(state, viewModel)
                 Stage.Done -> Summary(state, onAgain = viewModel::retryLesson, onBack = onBack)
@@ -82,9 +90,16 @@ private fun Loading() {
 }
 
 @Composable
-private fun Failed(message: String, onRetry: () -> Unit) {
+private fun Failed(message: String, onRetry: () -> Unit, onOpenSettings: () -> Unit) {
     Text(message, color = MaterialTheme.colorScheme.error)
-    Button(onClick = onRetry) { Text("Try again") }
+    Text(
+        "If it keeps failing, switch the model at the top of the screen and try again.",
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = onRetry) { Text("Try again") }
+        OutlinedButton(onClick = onOpenSettings) { Text("Open settings") }
+    }
 }
 
 @Composable

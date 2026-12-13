@@ -1,6 +1,6 @@
 package dev.openlingo.shared.lesson
 
-import dev.openlingo.shared.ai.GeminiException
+import dev.openlingo.shared.ai.AiException
 import dev.openlingo.shared.ai.Tutor
 import dev.openlingo.shared.domain.Exercise
 import dev.openlingo.shared.domain.ExerciseType
@@ -68,7 +68,7 @@ class PracticeSession(val lesson: Lesson, private val tutor: Tutor) {
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (e: GeminiException) {
+        } catch (e: AiException) {
             // practice must work offline, so fall back to the explanation that shipped with the lesson
             wrong
         }

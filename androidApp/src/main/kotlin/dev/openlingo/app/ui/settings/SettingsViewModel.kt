@@ -3,8 +3,9 @@ package dev.openlingo.app.ui.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.openlingo.app.AppContainer
-import dev.openlingo.shared.ai.GeminiException
-import dev.openlingo.shared.ai.GeminiModels
+import dev.openlingo.shared.ai.AiException
+import dev.openlingo.shared.ai.KeyHelp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,11 +19,16 @@ sealed interface KeyStatus {
     data class Error(val message: String) : KeyStatus
 }
 
+data class ProviderOption(val id: String, val name: String)
+
 data class SettingsUiState(
+    val providers: List<ProviderOption> = emptyList(),
+    val providerId: String = "",
+    val providerName: String = "",
+    val keyHelp: KeyHelp = KeyHelp("", emptyList()),
     val hasKey: Boolean = false,
     val keyInput: String = "",
     val status: KeyStatus = KeyStatus.Idle,
-    val selectedModel: String = GeminiModels.DEFAULT_ID,
 )
 
 class SettingsViewModel(private val container: AppContainer) : ViewModel() {
@@ -30,25 +36,35 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     val state: StateFlow<SettingsUiState> = _state.asStateFlow()
 
     init {
-        viewModelScope.launch {
-            val hasKey = container.apiKeyStore.get() != null
-            val model = container.settingsStore.selectedModel()
-            _state.update { it.copy(hasKey = hasKey, selectedModel = model) }
-        }
+        viewModelScope.launch { load() }
     }
 
-    fun onKeyChange(value: String) = _state.update { it.copy(keyInput = value, status = KeyStatus.Idle) }
+    fun onKeyChange(value: String) = _state.update { it.copy(keyInput = value.trim(), status = KeyStatus.Idle) }
+
+    fun selectProvider(id: String) {
+        if (id == _state.value.providerId) return
+        viewModelScope.launch {
+            container.settingsStore.setSelectedProvider(id)
+            load()
+        }
+        container.models.selectProvider(id)
+    }
 
     fun saveKey() {
-        val key = _state.value.keyInput.trim()
+        val key = _state.value.keyInput
         if (key.isEmpty()) return
+        val provider = container.providers.get(_state.value.providerId)
         _state.update { it.copy(status = KeyStatus.Validating) }
         viewModelScope.launch {
             try {
-                container.geminiClient.validateApiKey(key)
-                container.apiKeyStore.set(key)
+                provider.validateKey(key)
+                container.apiKeyStore.set(provider.id, key)
                 _state.update { it.copy(hasKey = true, keyInput = "", status = KeyStatus.Saved) }
-            } catch (e: GeminiException) {
+                // a new key can unlock a different set of models, so load the list right away
+                container.models.refresh()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: AiException) {
                 _state.update { it.copy(status = KeyStatus.Error(e.message ?: "The key could not be checked.")) }
             }
         }
@@ -56,13 +72,19 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
     fun removeKey() {
         viewModelScope.launch {
-            container.apiKeyStore.clear()
+            container.apiKeyStore.clear(_state.value.providerId)
             _state.update { it.copy(hasKey = false, status = KeyStatus.Idle) }
         }
     }
 
-    fun selectModel(id: String) {
-        _state.update { it.copy(selectedModel = id) }
-        viewModelScope.launch { container.settingsStore.setSelectedModel(id) }
+    private suspend fun load() {
+        val provider = container.providers.get(container.settingsStore.selectedProvider())
+        _state.value = SettingsUiState(
+            providers = container.providers.all.map { ProviderOption(it.id, it.name) },
+            providerId = provider.id,
+            providerName = provider.name,
+            keyHelp = provider.keyHelp,
+            hasKey = container.apiKeyStore.get(provider.id) != null,
+        )
     }
 }
