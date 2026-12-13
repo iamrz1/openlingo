@@ -1,6 +1,7 @@
 package dev.openlingo.shared.ai
 
 enum class GeminiFailure {
+    MissingKey,
     InvalidKey,
     QuotaExceeded,
     ModelUnavailable,

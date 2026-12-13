@@ -1,5 +1,7 @@
 package dev.openlingo.shared.ai
 
+import dev.openlingo.shared.domain.Exercise
+import dev.openlingo.shared.domain.Lesson
 import dev.openlingo.shared.domain.LessonRef
 
 object PromptBuilder {
@@ -29,6 +31,46 @@ object PromptBuilder {
         - Write Czech with correct diacritics.
         - Keep vocabulary at the requested CEFR level.
     """.trimIndent()
+
+    fun judgeSystemInstruction(): String = """
+        You are a Czech teacher checking one answer from an English-speaking learner.
+        The learner's answer did not match the expected answer exactly.
+
+        Reply with a single JSON object and nothing else:
+        {"acceptable": true or false, "explanation": "<one to three sentences in English>"}
+
+        Rules:
+        - acceptable is true only if the learner's answer is correct and means the same as the expected answer
+          for this exercise. A different but valid wording is acceptable.
+        - A missing or wrong diacritic in Czech is not acceptable, because it can change the word or case.
+        - When not acceptable, name the grammar rule or the difference that makes it wrong.
+        - When acceptable, say why it works and mention the expected wording.
+    """.trimIndent()
+
+    fun judgePrompt(exercise: Exercise, given: String): String = buildString {
+        appendLine("Exercise: ${exercise.prompt}")
+        appendLine("Expected answer: ${exercise.answer}")
+        append("Learner's answer: $given")
+    }
+
+    fun askWhySystemInstruction(): String = """
+        You are a Czech teacher answering a follow-up question from an English-speaking learner.
+
+        Reply with a single JSON object and nothing else:
+        {"answer": "<your answer in English, at most 150 words, with Czech examples and translations>"}
+
+        Explain the rule and the reason behind it. Say so if the question is about something else than Czech.
+    """.trimIndent()
+
+    fun askWhyPrompt(lesson: Lesson, exercise: Exercise?, question: String): String = buildString {
+        appendLine("Lesson: ${lesson.title}")
+        appendLine("Lesson explanation: ${lesson.explanation}")
+        if (exercise != null) {
+            appendLine("Current exercise: ${exercise.prompt}")
+            appendLine("Expected answer: ${exercise.answer}")
+        }
+        append("Question: $question")
+    }
 
     fun lessonPrompt(lesson: LessonRef): String = buildString {
         appendLine("Lesson id: ${lesson.id}")

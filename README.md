@@ -6,7 +6,7 @@ You bring your own Gemini API key from `https://aistudio.google.com/app/apikey`.
 
 ## Status
 
-Phase 0, the scaffold. The unit path, a placeholder lesson screen and the settings screen work. Lesson generation and voice are not wired up yet.
+Phase 1. Opening a lesson makes Gemini write a grammar explanation and 8 to 10 exercises. The lesson is saved on the phone, so it is only generated once. You then practise typed and multiple choice exercises. Wrong answers are explained, a typed answer in another valid wording can be accepted by the tutor, and an "Ask why" box takes follow-up questions. Voice is not wired up yet.
 
 | Phase | Scope |
 |---|---|

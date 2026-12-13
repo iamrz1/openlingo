@@ -2,10 +2,15 @@ package dev.openlingo.app
 
 import android.content.Context
 import dev.openlingo.app.storage.EncryptedApiKeyStore
+import dev.openlingo.app.storage.FileLessonCache
 import dev.openlingo.app.storage.PrefsSettingsStore
 import dev.openlingo.shared.ai.GeminiClient
+import dev.openlingo.shared.ai.GeminiSession
+import dev.openlingo.shared.ai.GeminiTutor
 import dev.openlingo.shared.ai.KtorGeminiClient
+import dev.openlingo.shared.ai.Tutor
 import dev.openlingo.shared.curriculum.CurriculumRepository
+import dev.openlingo.shared.lesson.LessonRepository
 import dev.openlingo.shared.storage.ApiKeyStore
 import dev.openlingo.shared.storage.SettingsStore
 import dev.openlingo.shared.voice.NoOpSpeechRecognizer
@@ -33,6 +38,11 @@ class AppContainer(context: Context) {
             }
         },
     )
+
+    private val geminiSession = GeminiSession(geminiClient, apiKeyStore, settingsStore)
+
+    val lessonRepository = LessonRepository(geminiSession, FileLessonCache(appContext))
+    val tutor: Tutor = GeminiTutor(geminiSession)
 
     val curriculum = CurriculumRepository {
         withContext(Dispatchers.IO) {

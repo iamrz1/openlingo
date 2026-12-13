@@ -11,11 +11,8 @@ private val json = Json { ignoreUnknownKeys = true }
  * It throws [GeminiException] with [GeminiFailure.MalformedResponse] if the text is unusable.
  */
 fun parseLesson(raw: String): Lesson {
-    // models sometimes wrap JSON in a markdown fence even when asked for plain JSON
-    val cleaned = raw.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
-
     val lesson = try {
-        json.decodeFromString(Lesson.serializer(), cleaned)
+        json.decodeFromString(Lesson.serializer(), stripFence(raw))
     } catch (e: IllegalArgumentException) {
         throw malformed("The lesson was not valid JSON.", e)
     }
