@@ -6,6 +6,8 @@ import dev.openlingo.app.storage.FileAudioCache
 import dev.openlingo.app.storage.FileLessonCache
 import dev.openlingo.app.storage.PrefsModelListCache
 import dev.openlingo.app.storage.PrefsProgressStore
+import dev.openlingo.app.storage.PrefsReviewStore
+import dev.openlingo.app.storage.PrefsStatsStore
 import dev.openlingo.app.storage.PrefsSettingsStore
 import dev.openlingo.shared.ai.AiProviders
 import dev.openlingo.shared.ai.AiSession
@@ -15,7 +17,10 @@ import dev.openlingo.shared.ai.ModelCatalog
 import dev.openlingo.shared.ai.Tutor
 import dev.openlingo.shared.curriculum.CurriculumRepository
 import dev.openlingo.shared.lesson.LessonRepository
+import dev.openlingo.shared.progress.LearningTracker
 import dev.openlingo.shared.progress.ProgressStore
+import dev.openlingo.shared.progress.ReviewQueue
+import dev.openlingo.shared.progress.Today
 import dev.openlingo.shared.storage.ApiKeyStore
 import dev.openlingo.shared.storage.SettingsStore
 import dev.openlingo.app.voice.AndroidSpeechRecognizer
@@ -29,6 +34,10 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
@@ -42,6 +51,16 @@ class AppContainer(context: Context) {
     val apiKeyStore: ApiKeyStore = EncryptedApiKeyStore(appContext)
     val settingsStore: SettingsStore = PrefsSettingsStore(appContext)
     val progressStore: ProgressStore = PrefsProgressStore(appContext)
+
+    /** today is the day on the phone, so a streak follows the learner's own midnight. */
+    val today = Today { LocalDate.now().toEpochDay() }
+    val reviewQueue = ReviewQueue(PrefsReviewStore(appContext))
+    val tracker = LearningTracker(progressStore, PrefsStatsStore(appContext), reviewQueue, today)
+
+    private val _dueReviews = MutableStateFlow(0)
+
+    /** dueReviews is the number on the Review tab. Call [refreshDueReviews] after anything that can change it. */
+    val dueReviews: StateFlow<Int> = _dueReviews.asStateFlow()
 
     // Add a provider here to let the user bring a key for another AI service.
     val providers = AiProviders(
@@ -81,6 +100,11 @@ class AppContainer(context: Context) {
 
     init {
         appScope.launch { catalog.restore() }
+        appScope.launch { refreshDueReviews() }
+    }
+
+    suspend fun refreshDueReviews() {
+        _dueReviews.value = reviewQueue.counts(today.epochDay()).due
     }
 
     /** hasKey tells whether the selected provider has a saved key. */

@@ -15,6 +15,12 @@ import dev.openlingo.shared.storage.ApiKeyStore
 import dev.openlingo.shared.storage.AudioCache
 import dev.openlingo.shared.storage.LessonCache
 import dev.openlingo.shared.storage.ModelListCache
+import dev.openlingo.shared.progress.LearningStats
+import dev.openlingo.shared.progress.ProgressStore
+import dev.openlingo.shared.progress.ReviewItem
+import dev.openlingo.shared.progress.ReviewStore
+import dev.openlingo.shared.progress.StatsStore
+import dev.openlingo.shared.progress.Today
 import dev.openlingo.shared.storage.SettingsStore
 import dev.openlingo.shared.voice.AudioClip
 
@@ -51,6 +57,27 @@ class FakeAudioCache : AudioCache {
     val clips = mutableMapOf<String, AudioClip>()
     override suspend fun get(key: String) = clips[key]
     override suspend fun put(key: String, clip: AudioClip) { clips[key] = clip }
+}
+
+class FakeProgressStore : ProgressStore {
+    val done = mutableSetOf<String>()
+    override suspend fun completed(): Set<String> = done.toSet()
+    override suspend fun markCompleted(lessonId: String) { done += lessonId }
+}
+
+class FakeStatsStore(var stats: LearningStats = LearningStats()) : StatsStore {
+    override suspend fun load() = stats
+    override suspend fun save(stats: LearningStats) { this.stats = stats }
+}
+
+class FakeReviewStore(var items: List<ReviewItem> = emptyList()) : ReviewStore {
+    override suspend fun load() = items
+    override suspend fun save(items: List<ReviewItem>) { this.items = items }
+}
+
+/** FixedToday is a day the test controls. */
+class FixedToday(var day: Long = 20_000) : Today {
+    override fun epochDay() = day
 }
 
 class FakeCache : LessonCache {

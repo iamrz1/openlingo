@@ -14,6 +14,10 @@ Phase 2. Opening a lesson makes the selected AI model write a grammar explanatio
 
 A close answer is not a mistake. A missing diacritic, or a small slip the tutor judges harmless, counts as correct and is shown as "Close enough" with the perfect spelling. When you ask why, the tutor is sent your answer and the correct one, so it explains that exact mistake.
 
+Progress is kept on the phone. Every right answer, including a close one, is worth 10 XP. A streak counts the days in a row on which you finished a lesson or a review, and a streak you have not extended yet today is still alive until midnight. A finished lesson keeps its best score, shown under it on the path.
+
+Wrong answers are not lost. They go to the Review tab and come back after 1 day. Each right answer moves a mistake to a longer gap of 2, 4, 8 and 16 days, a wrong answer sends it back to 1 day, and after the last right answer it is done. A review session takes up to 10 mistakes that are due, the longest waiting first.
+
 The home screen is a path of units. Finishing a lesson marks it done, and the path points at the first lesson that is not done. Every lesson stays open, so you can jump ahead.
 
 Voice: the example sentences and correct answers can be played, at normal or slow speed. Lessons include a listen-and-type and a speak-aloud exercise. Speaking uses the phone's speech recognizer (`cs-CZ`) and asks for the microphone permission when first used. The transcript lands in the answer box, so a misheard word can be fixed before checking.

@@ -15,6 +15,10 @@ data class HomeUiState(
     val path: List<PathUnit> = emptyList(),
     val hasKey: Boolean = true,
     val error: String? = null,
+    val xp: Int = 0,
+    val streak: Int = 0,
+    /** scores maps a lesson id to the best score of that lesson, from 0 to 100. */
+    val scores: Map<String, Int> = emptyMap(),
 )
 
 class HomeViewModel(private val container: AppContainer) : ViewModel() {
@@ -27,7 +31,15 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
             val hasKey = container.hasKey()
             _state.value = try {
                 val curriculum = container.curriculum.load()
-                HomeUiState(buildPath(curriculum, container.progressStore.completed()), hasKey)
+                val progress = container.tracker.snapshot()
+                container.refreshDueReviews()
+                HomeUiState(
+                    path = buildPath(curriculum, container.progressStore.completed()),
+                    hasKey = hasKey,
+                    xp = progress.xp,
+                    streak = progress.streak,
+                    scores = progress.bestScores,
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

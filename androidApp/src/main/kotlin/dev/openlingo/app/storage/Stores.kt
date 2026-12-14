@@ -5,7 +5,11 @@ import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import dev.openlingo.shared.ai.AiModel
+import dev.openlingo.shared.progress.LearningStats
 import dev.openlingo.shared.progress.ProgressStore
+import dev.openlingo.shared.progress.ReviewItem
+import dev.openlingo.shared.progress.ReviewStore
+import dev.openlingo.shared.progress.StatsStore
 import dev.openlingo.shared.storage.ApiKeyStore
 import dev.openlingo.shared.storage.ModelListCache
 import dev.openlingo.shared.storage.SettingsStore
@@ -116,5 +120,56 @@ class PrefsProgressStore(context: Context) : ProgressStore {
 
     private companion object {
         const val KEY = "completed_lessons"
+    }
+}
+
+/** PrefsStatsStore keeps the XP, the practice days and the best scores as one JSON text. */
+class PrefsStatsStore(context: Context) : StatsStore {
+    private val prefs = context.getSharedPreferences("stats", Context.MODE_PRIVATE)
+    private val json = Json { ignoreUnknownKeys = true }
+
+    override suspend fun load(): LearningStats = withContext(Dispatchers.IO) {
+        val raw = prefs.getString(KEY, null) ?: return@withContext LearningStats()
+        try {
+            json.decodeFromString(LearningStats.serializer(), raw)
+        } catch (e: IllegalArgumentException) {
+            LearningStats()
+        }
+    }
+
+    override suspend fun save(stats: LearningStats) {
+        withContext(Dispatchers.IO) {
+            prefs.edit().putString(KEY, json.encodeToString(LearningStats.serializer(), stats)).apply()
+        }
+    }
+
+    private companion object {
+        const val KEY = "stats"
+    }
+}
+
+/** PrefsReviewStore keeps the mistakes that are waiting to be reviewed as one JSON text. */
+class PrefsReviewStore(context: Context) : ReviewStore {
+    private val prefs = context.getSharedPreferences("review", Context.MODE_PRIVATE)
+    private val json = Json { ignoreUnknownKeys = true }
+    private val serializer = ListSerializer(ReviewItem.serializer())
+
+    override suspend fun load(): List<ReviewItem> = withContext(Dispatchers.IO) {
+        val raw = prefs.getString(KEY, null) ?: return@withContext emptyList()
+        try {
+            json.decodeFromString(serializer, raw)
+        } catch (e: IllegalArgumentException) {
+            emptyList()
+        }
+    }
+
+    override suspend fun save(items: List<ReviewItem>) {
+        withContext(Dispatchers.IO) {
+            prefs.edit().putString(KEY, json.encodeToString(serializer, items)).apply()
+        }
+    }
+
+    private companion object {
+        const val KEY = "items"
     }
 }
