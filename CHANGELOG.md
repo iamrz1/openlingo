@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/iamrz1/openlingo/compare/v0.4.0...v0.5.0) (2026-12-14)
+
+
+### Features
+
+* **curriculum:** add the full A1 and A2 curriculum with unit reviews ([704f6d2](https://github.com/iamrz1/openlingo/commit/704f6d276ff2da9fb368fb325545173f868f86cd))
+
 ## [0.4.0](https://github.com/iamrz1/openlingo/compare/v0.3.0...v0.4.0) (2026-12-14)
 
 
