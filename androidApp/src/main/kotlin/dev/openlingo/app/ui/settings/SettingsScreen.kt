@@ -167,10 +167,10 @@ fun SettingsContent(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Model", style = MaterialTheme.typography.titleMedium, color = c.muted)
+                Text("Model and voice", style = MaterialTheme.typography.titleMedium, color = c.muted)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     modelChip()
-                    Text("Also available on every screen that uses AI.", style = MaterialTheme.typography.bodySmall, color = c.muted, modifier = Modifier.weight(1f))
+                    Text("Open it to pick the text model, the voice model and the voice. It is also on every screen that uses AI.", style = MaterialTheme.typography.bodySmall, color = c.muted, modifier = Modifier.weight(1f))
                 }
             }
         }

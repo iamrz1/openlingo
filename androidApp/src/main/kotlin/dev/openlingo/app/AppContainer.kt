@@ -58,7 +58,6 @@ class AppContainer(context: Context) {
     )
 
     private val catalog = ModelCatalog(providers, apiKeyStore, settingsStore, PrefsModelListCache(appContext))
-    val models = ModelController(catalog, appScope)
 
     private val aiSession = AiSession(providers, apiKeyStore, settingsStore, catalog)
 
@@ -77,6 +76,8 @@ class AppContainer(context: Context) {
         DeviceSpeaker(appContext),
     )
     val speechRecognizer: SpeechRecognizer = AndroidSpeechRecognizer(appContext)
+
+    val models = ModelController(catalog, appScope, speechSynthesizer)
 
     init {
         appScope.launch { catalog.restore() }

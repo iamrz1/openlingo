@@ -18,7 +18,7 @@ The home screen is a path of units. Finishing a lesson marks it done, and the pa
 
 Voice: the example sentences and correct answers can be played, at normal or slow speed. Lessons include a listen-and-type and a speak-aloud exercise. Speaking uses the phone's speech recognizer (`cs-CZ`) and asks for the microphone permission when first used. The transcript lands in the answer box, so a misheard word can be fixed before checking.
 
-The AI voice model is picked from the live model list, on the Voice tab of the model picker. Clips are cached on the phone. If the AI voice is not available (no key, no connection, quota used up), the phone's own Czech voice is used, which needs a Czech voice installed in the phone's text-to-speech settings.
+The AI voice model is picked from the live model list, on the Voice tab of the model picker. The same tab lists the voices of the service, each with a button that says a Czech sentence in it, so you can choose the one you like. Clips are saved per voice. Clips are cached on the phone. If the AI voice is not available (no key, no connection, quota used up), the phone's own Czech voice is used, which needs a Czech voice installed in the phone's text-to-speech settings.
 
 | Phase | Scope |
 |---|---|

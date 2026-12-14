@@ -36,12 +36,15 @@ class FakeSettings(model: String? = "test-model", speechModel: String? = "test-v
     private var provider: String? = null
     private val models = mutableMapOf<String, String>().apply { if (model != null) put(FAKE_PROVIDER, model) }
     private val speechModels = mutableMapOf<String, String>().apply { if (speechModel != null) put(FAKE_PROVIDER, speechModel) }
+    private val voices = mutableMapOf<String, String>()
     override suspend fun selectedProvider() = provider
     override suspend fun setSelectedProvider(id: String) { provider = id }
     override suspend fun selectedModel(providerId: String) = models[providerId]
     override suspend fun setSelectedModel(providerId: String, modelId: String) { models[providerId] = modelId }
     override suspend fun selectedSpeechModel(providerId: String) = speechModels[providerId]
     override suspend fun setSelectedSpeechModel(providerId: String, modelId: String) { speechModels[providerId] = modelId }
+    override suspend fun selectedVoice(providerId: String) = voices[providerId]
+    override suspend fun setSelectedVoice(providerId: String, voice: String) { voices[providerId] = voice }
 }
 
 class FakeAudioCache : AudioCache {
@@ -80,6 +83,8 @@ class FakeProvider(vararg replies: Any) : AiProvider {
     override val id = FAKE_PROVIDER
     override val name = "Fake AI"
     override val supportsSpeech = true
+    override val voices = listOf("Voice A", "Voice B")
+    override val defaultVoice = "Voice A"
     override val keyHelp = KeyHelp("https://example.test/keys", listOf("Create a key."))
 
     data class Call(val apiKey: String, val modelId: String, val system: String, val prompt: String)
@@ -92,8 +97,8 @@ class FakeProvider(vararg replies: Any) : AiProvider {
         return models + speechModels
     }
 
-    override suspend fun synthesize(apiKey: String, modelId: String, text: String): AudioClip {
-        spoken += "$modelId:$text"
+    override suspend fun synthesize(apiKey: String, modelId: String, voice: String?, text: String): AudioClip {
+        spoken += "$modelId/$voice:$text"
         synthFailure?.let { throw it }
         return clip
     }

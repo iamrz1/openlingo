@@ -4,7 +4,11 @@ import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import dev.openlingo.app.ui.theme.OL
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.app.ActivityOptionsCompat
 import app.cash.paparazzi.DeviceConfig
@@ -19,7 +23,10 @@ import dev.openlingo.app.ui.settings.KeyStatus
 import dev.openlingo.app.ui.settings.ProviderOption
 import dev.openlingo.app.ui.settings.SettingsContent
 import dev.openlingo.app.ui.settings.SettingsUiState
+import dev.openlingo.app.VoicePreview
 import dev.openlingo.shared.ai.AiModel
+import dev.openlingo.shared.ai.GEMINI_VOICES
+import dev.openlingo.shared.ai.ModelKind
 import dev.openlingo.shared.ai.KeyHelp
 import dev.openlingo.shared.ai.ModelCatalogState
 import dev.openlingo.shared.domain.CourseUnit
@@ -62,8 +69,15 @@ class ScreenshotTest {
         providerId = "gemini",
         providerName = "Google Gemini",
         supportsSpeech = true,
-        models = listOf(AiModel("gemini-flash-lite-latest", "Flash Lite")),
+        models = listOf(
+            AiModel("gemini-flash-lite-latest", "Flash Lite"),
+            AiModel("gemini-flash-latest", "Flash"),
+        ),
+        speechModels = listOf(AiModel("example-flash-tts", "Flash TTS", ModelKind.SPEECH)),
         selectedId = "gemini-flash-lite-latest",
+        selectedSpeechId = "example-flash-tts",
+        voices = GEMINI_VOICES,
+        selectedVoice = "Kore",
     )
 
     // the microphone permission launcher asks for an activity, and a screenshot has none
@@ -80,7 +94,7 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun Chip() = ModelPickerChip(modelState, onOpened = {}, onRefresh = {}, onSelect = {}, onSelectSpeech = {})
+    private fun Chip() = ModelPickerChip(modelState, VoicePreview(), ModelPickerActions.None)
 
     private val ref = LessonRef("u3-ordering", "Ordering food", "A1", listOf("accusative singular of feminine nouns (-a to -u)"))
 
@@ -204,5 +218,21 @@ class ScreenshotTest {
             status = KeyStatus.Idle,
         )
         show { SettingsContent(state, modelChip = { Chip() }, onKeyChange = {}, onSaveKey = {}, onRemoveKey = {}, onSelectProvider = {}, onBack = {}) }
+    }
+
+    @Test
+    fun voicePicker() {
+        show {
+            Column(Modifier.background(OL.colors.card)) {
+                ModelPickerContent(
+                    state = modelState,
+                    preview = VoicePreview(playing = "Puck"),
+                    actions = ModelPickerActions.None,
+                    kind = ModelKind.SPEECH,
+                    onKind = {},
+                    onPicked = {},
+                )
+            }
+        }
     }
 }
