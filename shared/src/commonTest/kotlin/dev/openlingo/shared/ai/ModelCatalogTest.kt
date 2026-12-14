@@ -254,4 +254,27 @@ class ModelCatalogTest {
         assertEquals(listOf(voiceA), catalog.state.value.speechModels)
         assertEquals(voiceA, catalog.state.value.selectedSpeech)
     }
+
+    @Test
+    fun theVoiceListAndTheDefaultVoiceComeFromTheProvider() = runTest {
+        val catalog = catalog(FakeProvider())
+
+        catalog.restore()
+
+        assertEquals(listOf("Voice A", "Voice B"), catalog.state.value.voices)
+        assertEquals("Voice A", catalog.state.value.selectedVoice)
+    }
+
+    @Test
+    fun selectVoiceSavesTheChoiceAndRestoreKeepsIt() = runTest {
+        val settings = FakeSettings()
+        val first = catalog(FakeProvider(), settings = settings)
+
+        first.selectVoice("Voice B")
+        val second = catalog(FakeProvider(), settings = settings)
+        second.restore()
+
+        assertEquals("Voice B", first.state.value.selectedVoice)
+        assertEquals("Voice B", second.state.value.selectedVoice)
+    }
 }

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help build test install run logcat clean
+.PHONY: help build test screenshots install run logcat clean
 
 GRADLE := ./gradlew
 APP_ID := dev.openlingo.app
@@ -15,6 +15,10 @@ build:
 ## test: Run the unit tests of the shared module and the app.
 test:
 	$(GRADLE) :shared:testDebugUnitTest :androidApp:testDebugUnitTest
+
+## screenshots: Render the main screens to androidApp/src/test/snapshots/images.
+screenshots:
+	$(GRADLE) -Pscreenshots :androidApp:recordPaparazziDebug
 
 ## install: Install the debug APK on a connected device or emulator.
 install:

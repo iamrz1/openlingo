@@ -40,11 +40,19 @@ private val RETRY_DELAYS_MS = listOf(1_000L, 3_000L)
 // Models that list generateContent but are neither text nor speech models the app can use.
 private val UNUSED_MODEL_WORDS = listOf("image", "audio", "live", "embedding", "robotics", "computer-use")
 
-// Prebuilt voice names are not language specific, and the model detects the language of the text.
-private const val VOICE = "Kore"
+/** GEMINI_VOICES are the prebuilt voices listed in Google's docs. They are not tied to a language. */
+val GEMINI_VOICES = listOf(
+    "Zephyr", "Puck", "Charon", "Kore", "Fenrir", "Leda", "Orus", "Aoede", "Callirrhoe", "Autonoe",
+    "Enceladus", "Iapetus", "Umbriel", "Algieba", "Despina", "Erinome", "Algenib", "Rasalgethi", "Laomedeia", "Achernar",
+    "Alnilam", "Schedar", "Gacrux", "Pulcherrima", "Achird", "Zubenelgenubi", "Vindemiatrix", "Sadachbia", "Sadaltager", "Sulafat",
+)
 
-// Google's docs show two shapes for choosing a voice. The first one is the long-standing form.
-private enum class VoiceShape { NESTED, FLAT }
+private const val DEFAULT_VOICE = "Kore"
+
+// Google's docs show two shapes for choosing a voice: a nested prebuilt voice config, and a plain voice field.
+// BOTH sends the two together, so a model that only knows one of them still applies the voice instead of picking its own.
+// A strict server may reject the unknown field with a 400, and then the single shapes are tried.
+private enum class VoiceShape { BOTH, NESTED, FLAT }
 
 @OptIn(ExperimentalEncodingApi::class)
 class GeminiProvider(
@@ -54,6 +62,11 @@ class GeminiProvider(
     override val id = "gemini"
     override val name = "Google Gemini"
     override val supportsSpeech = true
+    override val voices = GEMINI_VOICES
+    override val defaultVoice = DEFAULT_VOICE
+
+    // the shape the server accepted last, so the next request does not have to find it again
+    private var acceptedShape: VoiceShape? = null
     override val keyHelp = KeyHelp(
         consoleUrl = "https://aistudio.google.com/app/apikey",
         steps = listOf(
@@ -129,20 +142,26 @@ class GeminiProvider(
         return extractText(text)
     }
 
-    override suspend fun synthesize(apiKey: String, modelId: String, text: String): AudioClip {
+    override suspend fun synthesize(apiKey: String, modelId: String, voice: String?, text: String): AudioClip {
+        val chosen = voice ?: DEFAULT_VOICE
+        val shapes = acceptedShape?.let { listOf(it) + (VoiceShape.entries - it) } ?: VoiceShape.entries
+
         var failure: AiException? = null
-        for (shape in VoiceShape.entries) {
+        for (shape in shapes) {
             val response = send {
                 http.post("$baseUrl/models/$modelId:generateContent") {
                     header(API_KEY_HEADER, apiKey)
                     contentType(ContentType.Application.Json)
-                    setBody(speechBody(text, shape).toString())
+                    setBody(speechBody(text, chosen, shape).toString())
                 }
             }
             val body = response.bodyAsText()
-            if (response.status.value == 200) return extractAudio(body)
+            if (response.status.value == 200) {
+                acceptedShape = shape
+                return extractAudio(body)
+            }
             failure = mapGeminiError(response.status.value, body)
-            // a 400 can mean the voice field was not understood, so the other shape gets one try
+            // a 400 can mean the voice field was not understood, so the next shape gets a try
             if (response.status.value != 400) break
         }
         throw checkNotNull(failure)
@@ -175,7 +194,7 @@ class GeminiProvider(
         return null
     }
 
-    private fun speechBody(text: String, shape: VoiceShape) = buildJsonObject {
+    private fun speechBody(text: String, voice: String, shape: VoiceShape) = buildJsonObject {
         putJsonArray("contents") {
             addJsonObject {
                 put("role", "user")
@@ -186,10 +205,8 @@ class GeminiProvider(
             putJsonArray("responseModalities") { add("AUDIO") }
             putJsonObject("speechConfig") {
                 putJsonObject("voiceConfig") {
-                    when (shape) {
-                        VoiceShape.NESTED -> putJsonObject("prebuiltVoiceConfig") { put("voiceName", VOICE) }
-                        VoiceShape.FLAT -> put("voice", VOICE)
-                    }
+                    if (shape != VoiceShape.FLAT) putJsonObject("prebuiltVoiceConfig") { put("voiceName", voice) }
+                    if (shape != VoiceShape.NESTED) put("voice", voice)
                 }
             }
         }

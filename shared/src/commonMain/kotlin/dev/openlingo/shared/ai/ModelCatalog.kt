@@ -18,6 +18,9 @@ data class ModelCatalogState(
     val speechModels: List<AiModel> = emptyList(),
     val selectedId: String? = null,
     val selectedSpeechId: String? = null,
+    /** voices are the voice names the provider offers, and [selectedVoice] is the one in use. */
+    val voices: List<String> = emptyList(),
+    val selectedVoice: String? = null,
     val loading: Boolean = false,
     val error: String? = null,
     val notice: String? = null,
@@ -56,6 +59,8 @@ class ModelCatalog(
             speechModels = all.filter { it.kind == ModelKind.SPEECH },
             selectedId = settings.selectedModel(provider.id),
             selectedSpeechId = settings.selectedSpeechModel(provider.id),
+            voices = provider.voices,
+            selectedVoice = settings.selectedVoice(provider.id) ?: provider.defaultVoice,
         )
     }
 
@@ -72,6 +77,11 @@ class ModelCatalog(
     suspend fun selectSpeech(modelId: String) {
         settings.setSelectedSpeechModel(currentProvider().id, modelId)
         _state.update { it.copy(selectedSpeechId = modelId, notice = null) }
+    }
+
+    suspend fun selectVoice(voice: String) {
+        settings.setSelectedVoice(currentProvider().id, voice)
+        _state.update { it.copy(selectedVoice = voice) }
     }
 
     /**

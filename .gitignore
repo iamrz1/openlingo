@@ -10,3 +10,4 @@ key.properties
 *.keystore
 .cxx/
 .DS_Store
+androidApp/src/test/snapshots/

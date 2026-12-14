@@ -29,6 +29,12 @@ interface AiProvider {
     /** supportsSpeech tells whether [synthesize] works. Without it the app uses the phone's voice. */
     val supportsSpeech: Boolean get() = false
 
+    /** voices are the voices the speech models can use, by the names the service gives them. */
+    val voices: List<String> get() = emptyList()
+
+    /** defaultVoice is used until the learner picks one. */
+    val defaultVoice: String? get() = null
+
     /** validateKey throws [AiException] if the key is rejected. It must not cost anything. */
     suspend fun validateKey(apiKey: String)
 
@@ -41,8 +47,8 @@ interface AiProvider {
     /** generateJson returns the JSON text the model wrote for the prompt. */
     suspend fun generateJson(apiKey: String, modelId: String, systemInstruction: String, prompt: String): String
 
-    /** synthesize reads the text aloud with a [ModelKind.SPEECH] model. */
-    suspend fun synthesize(apiKey: String, modelId: String, text: String): AudioClip =
+    /** synthesize reads the text aloud with a [ModelKind.SPEECH] model, in [voice] or in the default voice if it is null. */
+    suspend fun synthesize(apiKey: String, modelId: String, voice: String?, text: String): AudioClip =
         throw AiException(AiFailure.ModelUnavailable, "$name cannot speak.")
 
     /** defaultModel picks the text model to use until the user chooses one, or null if the list is empty. */

@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class TutorTest {
@@ -49,7 +50,7 @@ class TutorTest {
     fun askWhyReturnsTheAnswerAndSendsTheLessonContext() = runTest {
         val gemini = FakeProvider("""{"answer": "Because být is irregular."}""")
 
-        val answer = AiTutor(session(gemini)).askWhy(lesson, exercise, "Why jsem?")
+        val answer = AiTutor(session(gemini)).askWhy(lesson, exercise, "Je doma.", "Why jsem?")
 
         assertEquals("Because být is irregular.", answer)
         val prompt = gemini.calls.single().prompt
@@ -58,9 +59,38 @@ class TutorTest {
     }
 
     @Test
+    fun askWhySendsTheLearnersAnswerAndTheCorrectOneSoTheMistakeCanBeExplained() = runTest {
+        val gemini = FakeProvider("""{"answer": "Because."}""")
+
+        AiTutor(session(gemini)).askWhy(lesson, exercise, "Je doma.", "Why not je?")
+
+        val prompt = gemini.calls.single().prompt
+        assertTrue(prompt.contains("Correct answer: Jsem doma."))
+        assertTrue(prompt.contains("Learner's answer: Je doma."))
+    }
+
+    @Test
+    fun askWhyLeavesOutAnEmptyLearnerAnswer() = runTest {
+        val gemini = FakeProvider("""{"answer": "Because."}""")
+
+        AiTutor(session(gemini)).askWhy(lesson, exercise, " ", "Why?")
+
+        assertFalse(gemini.calls.single().prompt.contains("Learner's answer"))
+    }
+
+    @Test
+    fun judgeReadsWhetherTheAnswerIsPerfect() = runTest {
+        val close = FakeProvider("""{"acceptable": true, "perfect": false, "explanation": "Nearly."}""")
+        val plain = FakeProvider("""{"acceptable": true, "explanation": "Yes."}""")
+
+        assertEquals(Judgement(true, "Nearly.", perfect = false), AiTutor(session(close)).judge(exercise, "Jsem doma"))
+        assertEquals(Judgement(true, "Yes.", perfect = true), AiTutor(session(plain)).judge(exercise, "Jsem doma"))
+    }
+
+    @Test
     fun askWhyRejectsAnEmptyAnswer() = runTest {
         val e = assertFailsWith<AiException> {
-            AiTutor(session(FakeProvider("""{"answer": "  "}"""))).askWhy(lesson, null, "Why?")
+            AiTutor(session(FakeProvider("""{"answer": "  "}"""))).askWhy(lesson, null, null, "Why?")
         }
 
         assertEquals(AiFailure.MalformedResponse, e.reason)

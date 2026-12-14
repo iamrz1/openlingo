@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import dev.openlingo.shared.ai.AiModel
+import dev.openlingo.shared.progress.ProgressStore
 import dev.openlingo.shared.storage.ApiKeyStore
 import dev.openlingo.shared.storage.ModelListCache
 import dev.openlingo.shared.storage.SettingsStore
@@ -67,6 +68,13 @@ class PrefsSettingsStore(context: Context) : SettingsStore {
         prefs.edit().putString("speech_model_$providerId", modelId).apply()
     }
 
+    override suspend fun selectedVoice(providerId: String): String? =
+        withContext(Dispatchers.IO) { prefs.getString("voice_$providerId", null) }
+
+    override suspend fun setSelectedVoice(providerId: String, voice: String) = withContext(Dispatchers.IO) {
+        prefs.edit().putString("voice_$providerId", voice).apply()
+    }
+
     private companion object {
         const val PROVIDER = "selected_provider"
     }
@@ -91,5 +99,22 @@ class PrefsModelListCache(context: Context) : ModelListCache {
         withContext(Dispatchers.IO) {
             prefs.edit().putString(providerId, json.encodeToString(serializer, models)).apply()
         }
+    }
+}
+
+/** PrefsProgressStore keeps the ids of the finished lessons. */
+class PrefsProgressStore(context: Context) : ProgressStore {
+    private val prefs = context.getSharedPreferences("progress", Context.MODE_PRIVATE)
+
+    override suspend fun completed(): Set<String> =
+        withContext(Dispatchers.IO) { prefs.getStringSet(KEY, emptySet()).orEmpty().toSet() }
+
+    override suspend fun markCompleted(lessonId: String) = withContext(Dispatchers.IO) {
+        // getStringSet returns the live set, which must not be changed, so a new set is saved
+        prefs.edit().putStringSet(KEY, prefs.getStringSet(KEY, emptySet()).orEmpty() + lessonId).apply()
+    }
+
+    private companion object {
+        const val KEY = "completed_lessons"
     }
 }

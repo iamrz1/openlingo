@@ -16,24 +16,28 @@ class SpeechService(
     private val catalog: ModelCatalog,
     private val cache: AudioCache,
 ) {
-    /** clip returns the audio for the text. Throws [AiException] if the AI voice is not available. */
-    suspend fun clip(text: String): AudioClip {
+    /**
+     * clip returns the audio for the text, in the learner's chosen voice or in [voice] if it is given.
+     * Throws [AiException] if the AI voice is not available.
+     */
+    suspend fun clip(text: String, voice: String? = null): AudioClip {
         val provider = providers.get(settings.selectedProvider())
         if (!provider.supportsSpeech) throw AiException(AiFailure.ModelUnavailable, "${provider.name} cannot speak.")
+        val chosenVoice = voice ?: settings.selectedVoice(provider.id) ?: provider.defaultVoice
 
         // a saved clip plays without a key or a connection
         settings.selectedSpeechModel(provider.id)?.let { model ->
-            cache.get(cacheKey(provider.id, model, text))?.let { return it }
+            cache.get(cacheKey(provider.id, model, chosenVoice, text))?.let { return it }
         }
 
         val key = keys.get(provider.id)
             ?: throw AiException(AiFailure.MissingKey, "Add your ${provider.name} API key in Settings first.")
         val model = catalog.resolveSpeechModelId()
-        val clip = provider.synthesize(key, model, text)
-        cache.put(cacheKey(provider.id, model, text), clip)
+        val clip = provider.synthesize(key, model, chosenVoice, text)
+        cache.put(cacheKey(provider.id, model, chosenVoice, text), clip)
         return clip
     }
 
-    // the voice is part of the provider, so a new voice model never plays a clip made by an old one
-    private fun cacheKey(providerId: String, model: String, text: String) = "$providerId|$model|$text"
+    // the model and the voice are part of the key, so another voice never plays a clip made by an old one
+    private fun cacheKey(providerId: String, model: String, voice: String?, text: String) = "$providerId|$model|$voice|$text"
 }

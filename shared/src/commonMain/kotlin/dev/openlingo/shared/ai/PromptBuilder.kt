@@ -42,18 +42,21 @@ object PromptBuilder {
     """.trimIndent()
 
     fun judgeSystemInstruction(): String = """
-        You are a Czech teacher checking one answer from an English-speaking learner.
+        You are a kind Czech teacher checking one answer from an English-speaking learner.
         The learner's answer did not match the expected answer exactly.
 
         Reply with a single JSON object and nothing else:
-        {"acceptable": true or false, "explanation": "<one to three sentences in English>"}
+        {"acceptable": true or false, "perfect": true or false, "explanation": "<one to three sentences in English>"}
 
         Rules:
-        - acceptable is true only if the learner's answer is correct and means the same as the expected answer
-          for this exercise. A different but valid wording is acceptable.
-        - A missing or wrong diacritic in Czech is not acceptable, because it can change the word or case.
+        - acceptable is true if the answer is correct in substance: it means the same as the expected answer and its
+          grammar is right. A different but valid wording is acceptable.
+        - A small slip is also acceptable, for example a typo or a missing diacritic, as long as it does not produce a
+          different Czech word or a wrong grammatical form. Accept it but set perfect to false.
+        - perfect is true only when nothing needs correcting.
         - When not acceptable, name the grammar rule or the difference that makes it wrong.
-        - When acceptable, say why it works and mention the expected wording.
+        - When acceptable but not perfect, start by encouraging the learner, then say what to fix.
+        - When acceptable and perfect, say why it works and mention the expected wording.
     """.trimIndent()
 
     fun judgePrompt(exercise: Exercise, given: String): String = buildString {
@@ -72,15 +75,18 @@ object PromptBuilder {
         Reply with a single JSON object and nothing else:
         {"answer": "<your answer in English, at most 150 words, with Czech examples and translations>"}
 
-        Explain the rule and the reason behind it. Say so if the question is about something else than Czech.
+        Explain the rule and the reason behind it. If the question is about a mistake, compare the learner's answer
+        with the expected answer, name the specific difference, and say what rule makes the expected one right.
+        Be encouraging. Say so if the question is about something else than Czech.
     """.trimIndent()
 
-    fun askWhyPrompt(lesson: Lesson, exercise: Exercise?, question: String): String = buildString {
+    fun askWhyPrompt(lesson: Lesson, exercise: Exercise?, given: String?, question: String): String = buildString {
         appendLine("Lesson: ${lesson.title}")
         appendLine("Lesson explanation: ${lesson.explanation}")
         if (exercise != null) {
             appendLine("Current exercise: ${exercise.prompt}")
-            appendLine("Expected answer: ${exercise.answer}")
+            appendLine("Correct answer: ${exercise.answer}")
+            if (!given.isNullOrBlank()) appendLine("Learner's answer: $given")
         }
         append("Question: $question")
     }

@@ -1,18 +1,24 @@
 # OpenLingo
 
+<img src="docs/logo.svg" width="96" alt="OpenLingo logo">
+
 OpenLingo is an Android app for learning Czech. Lessons are grouped into units like Duolingo, but each lesson starts with a grammar explanation written by an AI model, and wrong answers are explained by rule.
 
 You bring your own API key. Settings shows where to get one (for Gemini, `https://aistudio.google.com/app/apikey`), with an Open page button and a Paste button. The key is stored encrypted on the device and only sent to the service it belongs to.
 
-The model list is fetched live from the service, so no model names are hard-coded. The current model is shown as a chip on every screen that uses AI, and tapping it switches the model for the whole app.
+The model list is fetched live from the service, so no model names are hard-coded. A sparkle icon on every screen that uses AI opens the model picker, and a choice there applies to the whole app.
 
 ## Status
 
 Phase 2. Opening a lesson makes the selected AI model write a grammar explanation and 8 to 10 exercises. The lesson is saved on the phone, so it is only generated once. You then practise typed and multiple choice exercises. Wrong answers are explained, a typed answer in another valid wording can be accepted by the tutor, and an "Ask why" box takes follow-up questions.
 
+A close answer is not a mistake. A missing diacritic, or a small slip the tutor judges harmless, counts as correct and is shown as "Close enough" with the perfect spelling. When you ask why, the tutor is sent your answer and the correct one, so it explains that exact mistake.
+
+The home screen is a path of units. Finishing a lesson marks it done, and the path points at the first lesson that is not done. Every lesson stays open, so you can jump ahead.
+
 Voice: the example sentences and correct answers can be played, at normal or slow speed. Lessons include a listen-and-type and a speak-aloud exercise. Speaking uses the phone's speech recognizer (`cs-CZ`) and asks for the microphone permission when first used. The transcript lands in the answer box, so a misheard word can be fixed before checking.
 
-The AI voice model is picked from the live model list, on the Voice tab of the model picker. Clips are cached on the phone. If the AI voice is not available (no key, no connection, quota used up), the phone's own Czech voice is used, which needs a Czech voice installed in the phone's text-to-speech settings.
+The AI voice model is picked from the live model list, on the Voice tab of the model picker. The same tab lists the voices of the service, each with a button that says a Czech sentence in it, so you can choose the one you like. Clips are saved per voice. Clips are cached on the phone. If the AI voice is not available (no key, no connection, quota used up), the phone's own Czech voice is used, which needs a Czech voice installed in the phone's text-to-speech settings.
 
 | Phase | Scope |
 |---|---|
@@ -39,6 +45,12 @@ make run
 ```
 
 `make run` installs the app on a connected device or emulator and starts it.
+
+To look at the screens without a phone, run `make screenshots`. It renders them to `androidApp/src/test/snapshots/images`. It needs a JVM that can attach to itself, so it can fail inside a sandbox. The renderer ignores variable font weights, so text looks lighter there than on a phone.
+
+## Fonts
+
+The app bundles Fredoka and Nunito, both under the SIL Open Font License. The license texts are in `docs/licenses`.
 
 ## Releases
 

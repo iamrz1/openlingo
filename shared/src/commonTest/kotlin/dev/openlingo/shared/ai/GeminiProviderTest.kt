@@ -182,44 +182,87 @@ class GeminiProviderTest {
         var seen: HttpRequestData? = null
 
         provider(HttpStatusCode.OK, audioReply(byteArrayOf(1, 0, 2, 0))) { seen = it }
-            .synthesize("secret", "voice-model", "Jsem doma.")
+            .synthesize("secret", "voice-model", null, "Jsem doma.")
 
         assertEquals("/v1beta/models/voice-model:generateContent", seen?.url?.encodedPath)
         assertEquals("secret", seen?.headers?.get("x-goog-api-key"))
         val sent = (seen?.body as TextContent).text.replace(" ", "")
         assertTrue(sent.contains(""""responseModalities":["AUDIO"]"""))
         assertTrue(sent.contains(""""prebuiltVoiceConfig":{"voiceName":"Kore"}"""))
+        assertTrue(sent.contains(""""voice":"Kore""""), "the plain voice field goes along, for models that only read that one")
         assertTrue(sent.contains("Jsemdoma."))
     }
 
     @Test
     fun synthesizeReturnsTheDecodedPcm() = runTest {
         val clip = provider(HttpStatusCode.OK, audioReply(byteArrayOf(1, 0, 2, 0), "audio/L16;rate=16000"))
-            .synthesize("k", "m", "Ahoj")
+            .synthesize("k", "m", null, "Ahoj")
 
         assertContentEquals(byteArrayOf(1, 0, 2, 0), clip.pcm)
         assertEquals(16_000, clip.sampleRate)
     }
 
     @Test
-    fun synthesizeTriesTheOtherVoiceShapeAfterABadRequest() = runTest {
+    fun synthesizeFallsBackToTheSingleVoiceShapesAfterBadRequests() = runTest {
         val bodies = mutableListOf<String>()
         val engine = MockEngine { request ->
             bodies += (request.body as TextContent).text
-            if (bodies.size == 1) {
+            if (bodies.size < 3) {
                 respond("{}", HttpStatusCode.BadRequest, headersOf(HttpHeaders.ContentType, "application/json"))
             } else {
                 respond(audioReply(byteArrayOf(5, 0)), HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
             }
         }
 
-        val clip = GeminiProvider(HttpClient(engine), "https://example.test/v1beta").synthesize("k", "m", "Ahoj")
+        val clip = GeminiProvider(HttpClient(engine), "https://example.test/v1beta").synthesize("k", "m", null, "Ahoj")
 
         assertContentEquals(byteArrayOf(5, 0), clip.pcm)
-        assertEquals(2, bodies.size)
-        assertTrue(bodies[0].contains("prebuiltVoiceConfig"))
-        assertFalse(bodies[1].contains("prebuiltVoiceConfig"))
-        assertTrue(bodies[1].contains(""""voice":"Kore""""))
+        assertEquals(3, bodies.size)
+        assertTrue(bodies[0].contains("prebuiltVoiceConfig") && bodies[0].contains(""""voice":"Kore""""), "both together first")
+        assertTrue(bodies[1].contains("prebuiltVoiceConfig") && !bodies[1].contains(""""voice":"""))
+        assertTrue(!bodies[2].contains("prebuiltVoiceConfig") && bodies[2].contains(""""voice":"Kore""""))
+    }
+
+    @Test
+    fun synthesizeRemembersTheVoiceShapeTheServerAccepted() = runTest {
+        val bodies = mutableListOf<String>()
+        val engine = MockEngine { request ->
+            val body = (request.body as TextContent).text
+            bodies += body
+            // a strict server: it rejects the request when both fields are there
+            if (body.contains("prebuiltVoiceConfig") && body.contains(""""voice":""")) {
+                respond("{}", HttpStatusCode.BadRequest, headersOf(HttpHeaders.ContentType, "application/json"))
+            } else {
+                respond(audioReply(byteArrayOf(5, 0)), HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+            }
+        }
+        val provider = GeminiProvider(HttpClient(engine), "https://example.test/v1beta")
+
+        provider.synthesize("k", "m", null, "Ahoj")
+        provider.synthesize("k", "m", null, "Dobrý den")
+
+        assertEquals(3, bodies.size, "two requests for the first clip, one for the second")
+        assertTrue(!bodies[2].contains(""""voice":"""), "the second clip goes straight to the accepted shape")
+    }
+
+    @Test
+    fun synthesizeUsesTheChosenVoice() = runTest {
+        var seen: HttpRequestData? = null
+
+        provider(HttpStatusCode.OK, audioReply(byteArrayOf(1, 0))) { seen = it }.synthesize("k", "m", "Puck", "Ahoj")
+
+        val sent = (seen?.body as TextContent).text
+        assertTrue(sent.contains(""""voiceName":"Puck""""))
+        assertFalse(sent.contains("Kore"))
+    }
+
+    @Test
+    fun offersThirtyDistinctVoicesAndTheDefaultIsOneOfThem() {
+        val p = provider(HttpStatusCode.OK)
+
+        assertEquals(30, p.voices.size)
+        assertEquals(p.voices.size, p.voices.toSet().size)
+        assertTrue(p.defaultVoice in p.voices)
     }
 
     @Test
@@ -231,7 +274,7 @@ class GeminiProviderTest {
         }
 
         val e = assertFailsWith<AiException> {
-            GeminiProvider(HttpClient(engine), "https://example.test/v1beta").synthesize("k", "m", "Ahoj")
+            GeminiProvider(HttpClient(engine), "https://example.test/v1beta").synthesize("k", "m", null, "Ahoj")
         }
 
         assertEquals(AiFailure.QuotaExceeded, e.reason)
@@ -242,7 +285,7 @@ class GeminiProviderTest {
     fun synthesizeRejectsAReplyWithoutAudio() = runTest {
         val e = assertFailsWith<AiException> {
             provider(HttpStatusCode.OK, """{"candidates":[{"content":{"parts":[{"text":"hi"}]}}]}""")
-                .synthesize("k", "m", "Ahoj")
+                .synthesize("k", "m", null, "Ahoj")
         }
 
         assertEquals(AiFailure.MalformedResponse, e.reason)

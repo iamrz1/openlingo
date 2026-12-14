@@ -19,12 +19,22 @@ enum class VoiceSource {
 /** SpeakResult says which voice was used and, if it was not the preferred one, why. */
 data class SpeakResult(val source: VoiceSource, val note: String? = null)
 
+/** VOICE_PREVIEW_TEXT is what a voice says when the learner previews it. It is Czech, so it shows how Czech sounds in that voice. */
+const val VOICE_PREVIEW_TEXT = "Dobrý den, jak se máte?"
+
 interface SpeechSynthesizer {
     /**
      * speak reads the text aloud and returns when it has finished. Cancelling the call stops the audio.
      * Throws [SpeechException] if no voice could speak it.
      */
     suspend fun speak(text: String, slow: Boolean = false, languageTag: String = CZECH): SpeakResult
+
+    /**
+     * previewVoice says [VOICE_PREVIEW_TEXT] in the given AI voice, whichever voice is chosen.
+     * There is no fallback: a preview of the phone's voice would not say anything about the AI voice.
+     * Throws [SpeechException] if the voice could not be played.
+     */
+    suspend fun previewVoice(voice: String)
 }
 
 interface SpeechRecognizer {

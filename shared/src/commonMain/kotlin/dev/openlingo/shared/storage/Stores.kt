@@ -41,4 +41,8 @@ interface SettingsStore {
     /** selectedSpeechModel returns the voice model the user chose for a provider, or null if they have not. */
     suspend fun selectedSpeechModel(providerId: String): String?
     suspend fun setSelectedSpeechModel(providerId: String, modelId: String)
+
+    /** selectedVoice returns the voice the learner chose for a provider, or null if they have not. */
+    suspend fun selectedVoice(providerId: String): String?
+    suspend fun setSelectedVoice(providerId: String, voice: String)
 }

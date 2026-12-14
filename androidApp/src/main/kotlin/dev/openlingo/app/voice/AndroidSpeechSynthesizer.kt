@@ -5,6 +5,7 @@ import dev.openlingo.shared.voice.SpeakResult
 import dev.openlingo.shared.voice.SpeechException
 import dev.openlingo.shared.voice.SpeechService
 import dev.openlingo.shared.voice.SpeechSynthesizer
+import dev.openlingo.shared.voice.VOICE_PREVIEW_TEXT
 import dev.openlingo.shared.voice.VoiceSource
 
 /**
@@ -30,5 +31,13 @@ class AndroidSpeechSynthesizer(
             throw SpeechException("$aiProblem ${e.message}".trim(), e)
         }
         return SpeakResult(VoiceSource.DEVICE, "Played with the phone's voice. $aiProblem".trim())
+    }
+
+    override suspend fun previewVoice(voice: String) {
+        try {
+            player.play(speech.clip(VOICE_PREVIEW_TEXT, voice), slow = false)
+        } catch (e: AiException) {
+            throw SpeechException(e.message.orEmpty(), e)
+        }
     }
 }
