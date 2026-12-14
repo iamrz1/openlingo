@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.0](https://github.com/iamrz1/openlingo/compare/v0.3.0...v0.4.0) (2026-12-14)
+
+
+### Features
+
+* new look, OL icon, close answers and a voice to choose ([529e443](https://github.com/iamrz1/openlingo/commit/529e443199535fcfc538046644cf52f989a49ca3))
+* **ui:** add the OL app icon ([7d1e602](https://github.com/iamrz1/openlingo/commit/7d1e6023cd1e67d2af06780ebf7fdec1c7190d22))
+* **ui:** new look, close answers count, and ask why sees the mistake ([6bb991e](https://github.com/iamrz1/openlingo/commit/6bb991e9645d4b4e554b06c52a43d1363d2e0f40))
+* **voice:** choose the voice and hear it before picking ([722f91e](https://github.com/iamrz1/openlingo/commit/722f91e82ff420888cc43e4a23f913ff68bc76c5))
+
 ## [0.3.0](https://github.com/iamrz1/openlingo/compare/v0.2.0...v0.3.0) (2026-12-13)
 
 
