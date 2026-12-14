@@ -95,6 +95,14 @@ object PromptBuilder {
         appendLine("Lesson id: ${lesson.id}")
         appendLine("Title: ${lesson.title}")
         appendLine("Level: ${lesson.level}")
+        if (lesson.vocabulary.isNotEmpty()) appendLine("Vocabulary: ${lesson.vocabulary.joinToString(", ")}")
+        if (lesson.review) {
+            appendLine(
+                "This is a review lesson that closes a unit. Teach no new grammar. " +
+                    "Write the explanation as a short recap with one example for each point, " +
+                    "and make the exercises mix the points.",
+            )
+        }
         append("Grammar points: ${lesson.grammarFocus.joinToString(", ")}")
     }
 }

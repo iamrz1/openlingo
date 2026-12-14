@@ -26,6 +26,10 @@ data class LessonRef(
     val title: String,
     val level: String = "A1",
     val grammarFocus: List<String> = emptyList(),
+    /** vocabulary names the word groups the lesson should use, e.g. "food and drink". */
+    val vocabulary: List<String> = emptyList(),
+    /** review marks the lesson that closes a unit. It teaches nothing new and mixes the unit's points. */
+    val review: Boolean = false,
 )
 
 /** Lesson is the generated content of one lesson. */

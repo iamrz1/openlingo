@@ -56,9 +56,17 @@ The app bundles Fredoka and Nunito, both under the SIL Open Font License. The li
 
 Use [Conventional Commits](https://www.conventionalcommits.org/). release-please keeps a Release PR open on `main`. Merging it tags the release and attaches the APK. See [`docs/RELEASE_PIPELINE.md`](docs/RELEASE_PIPELINE.md).
 
-## Add a lesson
+## The curriculum
 
-Add an entry to `androidApp/src/main/assets/curriculum.json` under a unit. `grammarFocus` is passed to the AI when the lesson content is generated, so write it as the grammar points you want explained. `make test` checks that the file parses and that lesson ids are unique.
+`androidApp/src/main/assets/curriculum.json` holds 20 units. Units 1 to 10 are A1 and units 11 to 20 are A2. Each unit has 3 to 5 lessons and ends with a review lesson (`"review": true`) that teaches nothing new and mixes the points of the unit. Units 10 and 20 close with a final review of the whole level.
+
+A lesson only needs its metadata. The text and the exercises are written by the AI model when the lesson is opened:
+
+- `grammarFocus`: the points to teach, with examples. The more exact these are, the less the AI drifts.
+- `vocabulary` (optional): word groups to use, e.g. "food and drink".
+- `review` (optional): marks the review at the end of a unit.
+
+Lesson ids are the cache key of the generated lesson, so never reuse an id for a different lesson. `make test` checks that the file parses, ids are unique, every unit ends with one review, and levels never go backwards.
 
 ## Add an AI provider
 
