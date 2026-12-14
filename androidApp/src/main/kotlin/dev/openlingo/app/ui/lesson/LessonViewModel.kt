@@ -9,6 +9,8 @@ import dev.openlingo.shared.domain.Lesson
 import dev.openlingo.shared.domain.LessonRef
 import dev.openlingo.shared.lesson.Feedback
 import dev.openlingo.shared.lesson.PracticeSession
+import dev.openlingo.shared.progress.ReviewItem
+import dev.openlingo.shared.progress.SessionReward
 import dev.openlingo.shared.voice.SpeechException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -47,6 +49,10 @@ data class LessonUiState(
     val listening: Boolean = false,
     val micAvailable: Boolean = true,
     val voiceNote: String? = null,
+    /** isReview is true for the session that brings old mistakes back, which has no grammar page. */
+    val isReview: Boolean = false,
+    /** reward is what the finished session earned. It is null until the result has been saved. */
+    val reward: SessionReward? = null,
 )
 
 /** LessonActions is what the lesson screens can ask for. The ViewModel does the work, and tests can pass a fake. */
@@ -70,6 +76,9 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
     val state: StateFlow<LessonUiState> = _state.asStateFlow()
 
     private var session: PracticeSession? = null
+
+    // the items of a review session, in the same order as its exercises
+    private var reviewItems: List<ReviewItem> = emptyList()
     private var loadJob: Job? = null
     private var voiceJob: Job? = null
 
@@ -84,9 +93,18 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
     override fun load(forceRefresh: Boolean) {
         loadJob?.cancel()
         stopVoice()
-        _state.value = LessonUiState(stage = Stage.Loading, ref = _state.value.ref, micAvailable = _state.value.micAvailable)
+        _state.value = LessonUiState(
+            stage = Stage.Loading,
+            ref = _state.value.ref,
+            micAvailable = _state.value.micAvailable,
+            isReview = lessonId == REVIEW_LESSON_ID,
+        )
         loadJob = viewModelScope.launch {
             try {
+                if (lessonId == REVIEW_LESSON_ID) {
+                    loadReview()
+                    return@launch
+                }
                 val ref = container.curriculum.load().lesson(lessonId)
                 if (ref == null) {
                     fail("This lesson does not exist.")
@@ -112,6 +130,20 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
         }
     }
 
+    // a review is the mistakes that are due, practised like a lesson but without a grammar page
+    private suspend fun loadReview() {
+        val items = container.reviewQueue.due(container.today.epochDay())
+        if (items.isEmpty()) {
+            fail("Nothing is due for review right now. Mistakes come back a day after you make them.")
+            return
+        }
+        reviewItems = items
+        val lesson = Lesson(REVIEW_LESSON_ID, "Review", "", items.map { it.exercise })
+        session = PracticeSession(lesson, container.tutor)
+        _state.update { it.copy(ref = LessonRef(REVIEW_LESSON_ID, "Review"), lesson = lesson, total = items.size) }
+        publish(Stage.Practice)
+    }
+
     override fun startPractice() {
         publish(Stage.Practice)
     }
@@ -132,11 +164,21 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
     override fun next() {
         val s = session ?: return
         s.next()
-        if (s.finished) {
-            // finishing the exercises is what completes a lesson, so the path can move on
-            viewModelScope.launch { container.progressStore.markCompleted(lessonId) }
-        }
+        if (s.finished) finish(s)
         publish(if (s.finished) Stage.Done else Stage.Practice)
+    }
+
+    // finishing the exercises completes a lesson, pays XP, and queues the wrong answers for review
+    private fun finish(s: PracticeSession) {
+        viewModelScope.launch {
+            val reward = if (lessonId == REVIEW_LESSON_ID) {
+                container.tracker.finishReview(reviewItems, s.results)
+            } else {
+                container.tracker.finishLesson(lessonId, s.results)
+            }
+            container.refreshDueReviews()
+            _state.update { it.copy(reward = reward) }
+        }
     }
 
     override fun retryLesson() {
@@ -241,11 +283,15 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
                 mistakes = s.mistakes,
                 ask = AskState(),
                 voiceNote = null,
+                reward = null,
             )
         }
     }
 
     companion object {
+        /** REVIEW_LESSON_ID is the id of the review session, in place of a lesson id. */
+        const val REVIEW_LESSON_ID = "review"
+
         /** audioKey identifies one audio request, so a button can show that its own audio is loading. */
         fun audioKey(text: String, slow: Boolean) = "${if (slow) "slow" else "normal"}|$text"
     }

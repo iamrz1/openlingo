@@ -20,6 +20,9 @@ data class Feedback(val outcome: Outcome, val message: String, val expected: Str
     val isCorrect: Boolean get() = outcome != Outcome.WRONG
 }
 
+/** ExerciseResult is how one exercise went, in the order the exercises were answered. */
+data class ExerciseResult(val exercise: Exercise, val outcome: Outcome)
+
 /**
  * PracticeSession walks through the exercises of one lesson and records the score.
  * Submitting twice for the same exercise returns the first feedback, so a double tap cannot change the score.
@@ -31,9 +34,11 @@ class PracticeSession(val lesson: Lesson, private val tutor: Tutor) {
         private set
 
     private val missed = mutableListOf<Exercise>()
+    private val answered = mutableListOf<ExerciseResult>()
     private var feedback: Feedback? = null
 
     val mistakes: List<Exercise> get() = missed.toList()
+    val results: List<ExerciseResult> get() = answered.toList()
     val total: Int get() = lesson.exercises.size
     val current: Exercise? get() = lesson.exercises.getOrNull(index)
     val finished: Boolean get() = index >= total
@@ -49,6 +54,7 @@ class PracticeSession(val lesson: Lesson, private val tutor: Tutor) {
         }
 
         if (result.isCorrect) correct++ else missed += exercise
+        answered += ExerciseResult(exercise, result.outcome)
         feedback = result
         return result
     }

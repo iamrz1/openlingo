@@ -166,4 +166,18 @@ class PracticeSessionTest {
         assertEquals(1, session.correct)
         assertTrue(session.mistakes.isEmpty())
     }
+
+    @Test
+    fun keepsTheOutcomeOfEveryExerciseInOrder() = runTest {
+        val session = PracticeSession(lesson, FakeTutor())
+
+        session.submit("je")
+        session.next()
+        session.submit("Budu doma.")
+
+        assertEquals(
+            listOf(ExerciseResult(choice, Outcome.CORRECT), ExerciseResult(typed, Outcome.WRONG)),
+            session.results,
+        )
+    }
 }

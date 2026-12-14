@@ -48,7 +48,7 @@ import dev.openlingo.app.ui.components.SectionLabel
 import dev.openlingo.app.ui.theme.OL
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, models: ModelController, onBack: () -> Unit) {
+fun SettingsScreen(viewModel: SettingsViewModel, models: ModelController) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     SettingsContent(
         state = state,
@@ -57,7 +57,6 @@ fun SettingsScreen(viewModel: SettingsViewModel, models: ModelController, onBack
         onSaveKey = viewModel::saveKey,
         onRemoveKey = viewModel::removeKey,
         onSelectProvider = viewModel::selectProvider,
-        onBack = onBack,
     )
 }
 
@@ -70,28 +69,22 @@ fun SettingsContent(
     onSaveKey: () -> Unit,
     onRemoveKey: () -> Unit,
     onSelectProvider: (String) -> Unit,
-    onBack: () -> Unit,
 ) {
     val clipboard = LocalClipboardManager.current
     val c = OL.colors
 
     Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            IconKeycap(onClick = onBack, size = 40.dp) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = c.ink, modifier = Modifier.size(20.dp))
-            }
-            Text("Settings", style = MaterialTheme.typography.titleLarge, color = c.ink)
-        }
+        Text(
+            "Settings",
+            style = MaterialTheme.typography.headlineLarge,
+            color = c.ink,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+        )
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
                 .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {

@@ -13,7 +13,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.app.ActivityOptionsCompat
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import dev.openlingo.app.ui.components.AppTabs
+import dev.openlingo.app.ui.components.Tab
 import dev.openlingo.app.ui.home.HomeContent
+import dev.openlingo.app.ui.review.ReviewContent
+import dev.openlingo.app.ui.review.ReviewUiState
+import dev.openlingo.shared.progress.SessionReward
 import dev.openlingo.app.ui.home.HomeUiState
 import dev.openlingo.app.ui.lesson.LessonActions
 import dev.openlingo.app.ui.lesson.LessonContent
@@ -148,7 +153,13 @@ class ScreenshotTest {
             ),
         )
         val path = buildPath(curriculum, setOf("u1-greetings", "u1-byt", "u2-gender", "u2-pronouns"))
-        show { HomeContent(HomeUiState(path = path), onOpenLesson = {}, onOpenSettings = {}) }
+        val state = HomeUiState(path = path, xp = 320, streak = 4, scores = mapOf("u1-greetings" to 90, "u1-byt" to 78, "u2-gender" to 100, "u2-pronouns" to 85))
+        show {
+            Column {
+                androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { HomeContent(state, onOpenLesson = {}, onOpenSettings = {}) }
+                AppTabs(Tab.Learn, dueReviews = 3, onSelect = {})
+            }
+        }
     }
 
     @Test
@@ -189,7 +200,34 @@ class ScreenshotTest {
     fun speakListening() = lessonScreen(lessonState(Stage.Practice, speak) { copy(listening = true, input = "jsem doma") })
 
     @Test
-    fun summary() = lessonScreen(lessonState(Stage.Done) { copy(correct = 7, total = 9, mistakes = listOf(choice, translate)) })
+    fun summary() = lessonScreen(
+        lessonState(Stage.Done) { copy(correct = 7, total = 9, mistakes = listOf(choice, translate), reward = SessionReward(xp = 70, streak = 4)) },
+    )
+
+    @Test
+    fun reviewDone() = lessonScreen(
+        lessonState(Stage.Done) { copy(isReview = true, correct = 4, total = 5, reward = SessionReward(xp = 40, streak = 1)) },
+    )
+
+    @Test
+    fun reviewWithMistakesDue() {
+        show {
+            Column {
+                androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { ReviewContent(ReviewUiState(due = 7, waiting = 4), onPractise = {}) }
+                AppTabs(Tab.Review, dueReviews = 7, onSelect = {})
+            }
+        }
+    }
+
+    @Test
+    fun reviewEmpty() {
+        show {
+            Column {
+                androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { ReviewContent(ReviewUiState(due = 0, waiting = 0), onPractise = {}) }
+                AppTabs(Tab.Review, dueReviews = 0, onSelect = {})
+            }
+        }
+    }
 
     @Test
     fun failed() = lessonScreen(
@@ -217,7 +255,7 @@ class ScreenshotTest {
             ),
             status = KeyStatus.Idle,
         )
-        show { SettingsContent(state, modelChip = { Chip() }, onKeyChange = {}, onSaveKey = {}, onRemoveKey = {}, onSelectProvider = {}, onBack = {}) }
+        show { SettingsContent(state, modelChip = { Chip() }, onKeyChange = {}, onSaveKey = {}, onRemoveKey = {}, onSelectProvider = {}) }
     }
 
     @Test

@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -602,13 +603,29 @@ private fun Summary(state: LessonUiState, onAgain: () -> Unit, onBack: () -> Uni
                 minHeight = 96.dp,
                 contentPadding = PaddingValues(0.dp),
             ) { Icon(Icons.Filled.Star, contentDescription = null, tint = Color.White, modifier = Modifier.size(52.dp)) }
-            Text("Lesson complete", style = MaterialTheme.typography.headlineMedium, color = c.ink)
+            Text(
+                if (state.isReview) "Review complete" else "Lesson complete",
+                style = MaterialTheme.typography.headlineMedium,
+                color = c.ink,
+            )
             Text("${state.correct} of ${state.total} correct", style = MaterialTheme.typography.titleMedium, color = c.muted)
+            state.reward?.let { reward ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    RewardChip(R.drawable.ic_bolt, "+${reward.xp} XP")
+                    RewardChip(R.drawable.ic_flame, if (reward.streak == 1) "1 day streak" else "${reward.streak} day streak")
+                }
+            }
 
             if (state.mistakes.isNotEmpty()) {
                 Text(
                     "Worth another look",
                     style = MaterialTheme.typography.titleMedium.copy(fontFamily = Fredoka, fontWeight = FontWeight.Medium),
+                    color = c.muted,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    "These come back in the Review tab tomorrow.",
+                    style = MaterialTheme.typography.bodySmall,
                     color = c.muted,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -626,8 +643,29 @@ private fun Summary(state: LessonUiState, onAgain: () -> Unit, onBack: () -> Uni
             }
         }
         BottomBar {
-            ChunkyButton("Practise again", onClick = onAgain, modifier = Modifier.fillMaxWidth())
-            ChunkyButton("Back to units", onClick = onBack, kind = ButtonKind.Secondary, modifier = Modifier.fillMaxWidth())
+            if (state.isReview) {
+                ChunkyButton("Done", onClick = onBack, modifier = Modifier.fillMaxWidth())
+            } else {
+                ChunkyButton("Practise again", onClick = onAgain, modifier = Modifier.fillMaxWidth())
+                ChunkyButton("Back to units", onClick = onBack, kind = ButtonKind.Secondary, modifier = Modifier.fillMaxWidth())
+            }
         }
+    }
+}
+
+@Composable
+private fun RewardChip(icon: Int, text: String) {
+    val c = OL.colors
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(c.card)
+            .border(2.dp, c.line, RoundedCornerShape(14.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(22.dp))
+        Text(text, style = MaterialTheme.typography.titleSmall, color = c.ink)
     }
 }

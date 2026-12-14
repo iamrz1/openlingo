@@ -1,5 +1,6 @@
 package dev.openlingo.app.ui.home
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -84,8 +85,8 @@ fun HomeContent(
         if (currentUnit >= 0) listState.scrollToItem(currentUnit + itemsBeforeUnits)
     }
 
-    Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding().navigationBarsPadding()) {
-        TopBar(onOpenSettings)
+    Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding()) {
+        TopBar(state.xp, state.streak)
 
         LazyColumn(
             state = listState,
@@ -96,14 +97,14 @@ fun HomeContent(
             if (!state.hasKey) item { KeyBanner(onOpenSettings) }
             state.error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
             itemsIndexed(state.path, key = { _, unit -> unit.unit.id }) { index, unit ->
-                UnitSection(unit, firstUnit = index == 0, onOpenLesson = onOpenLesson)
+                UnitSection(unit, firstUnit = index == 0, scores = state.scores, onOpenLesson = onOpenLesson)
             }
         }
     }
 }
 
 @Composable
-private fun TopBar(onOpenSettings: () -> Unit) {
+private fun TopBar(xp: Int, streak: Int) {
     val c = OL.colors
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -122,9 +123,18 @@ private fun TopBar(onOpenSettings: () -> Unit) {
             CzechFlag()
             Text("Čeština", style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp), color = c.ink)
         }
-        IconKeycap(onClick = onOpenSettings, size = 44.dp) {
-            Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = c.muted, modifier = Modifier.size(22.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Stat(R.drawable.ic_flame, streak, c.goldLip, "$streak day streak")
+            Stat(R.drawable.ic_bolt, xp, c.blueLip, "$xp XP")
         }
+    }
+}
+
+@Composable
+private fun Stat(icon: Int, value: Int, color: Color, description: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Image(painterResource(icon), contentDescription = description, modifier = Modifier.size(22.dp))
+        Text(value.toString(), style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp), color = color)
     }
 }
 
@@ -140,7 +150,7 @@ private fun KeyBanner(onOpenSettings: () -> Unit) {
 }
 
 @Composable
-private fun UnitSection(unit: PathUnit, firstUnit: Boolean, onOpenLesson: (String) -> Unit) {
+private fun UnitSection(unit: PathUnit, firstUnit: Boolean, scores: Map<String, Int>, onOpenLesson: (String) -> Unit) {
     val c = OL.colors
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         UnitBanner(unit)
@@ -150,7 +160,7 @@ private fun UnitSection(unit: PathUnit, firstUnit: Boolean, onOpenLesson: (Strin
             verticalArrangement = Arrangement.spacedBy(26.dp),
         ) {
             unit.nodes.forEachIndexed { index, node ->
-                LessonNode(node, offsetX = zigzag[index % zigzag.size], onClick = { onOpenLesson(node.lesson.id) })
+                LessonNode(node, bestScore = scores[node.lesson.id], offsetX = zigzag[index % zigzag.size], onClick = { onOpenLesson(node.lesson.id) })
             }
         }
     }
@@ -195,7 +205,7 @@ private fun UnitBanner(unit: PathUnit) {
 }
 
 @Composable
-private fun LessonNode(node: PathNode, offsetX: Dp, onClick: () -> Unit) {
+private fun LessonNode(node: PathNode, bestScore: Int?, offsetX: Dp, onClick: () -> Unit) {
     val c = OL.colors
     Column(
         modifier = Modifier.offset(x = offsetX),
@@ -253,7 +263,9 @@ private fun LessonNode(node: PathNode, offsetX: Dp, onClick: () -> Unit) {
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 10.dp),
         )
-        node.lesson.grammarFocus.firstOrNull()?.let { focus ->
+        // a finished lesson shows how well it went, which is the strength of that skill
+        val subtitle = if (node.state == NodeState.DONE && bestScore != null) "Best score $bestScore%" else node.lesson.grammarFocus.firstOrNull()
+        subtitle?.let { focus ->
             Text(
                 focus,
                 style = MaterialTheme.typography.bodySmall,
