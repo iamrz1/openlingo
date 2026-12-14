@@ -37,7 +37,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.openlingo.app.ModelController
-import dev.openlingo.app.ui.ModelPickerChip
+import dev.openlingo.app.ui.ModelPickerButton
 import dev.openlingo.app.ui.components.AppTextField
 import dev.openlingo.app.ui.components.ButtonKind
 import dev.openlingo.app.ui.components.CardSurface
@@ -52,7 +52,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, models: ModelController, onBack
     val state by viewModel.state.collectAsStateWithLifecycle()
     SettingsContent(
         state = state,
-        modelChip = { ModelPickerChip(models) },
+        modelChip = { ModelPickerButton(models) },
         onKeyChange = viewModel::onKeyChange,
         onSaveKey = viewModel::saveKey,
         onRemoveKey = viewModel::removeKey,
@@ -170,7 +170,7 @@ fun SettingsContent(
                 Text("Model and voice", style = MaterialTheme.typography.titleMedium, color = c.muted)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     modelChip()
-                    Text("Open it to pick the text model, the voice model and the voice. It is also on every screen that uses AI.", style = MaterialTheme.typography.bodySmall, color = c.muted, modifier = Modifier.weight(1f))
+                    Text("Tap the icon to pick the text model, the voice model and the voice. The same icon is on every screen that uses AI.", style = MaterialTheme.typography.bodySmall, color = c.muted, modifier = Modifier.weight(1f))
                 }
             }
         }

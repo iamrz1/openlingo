@@ -6,7 +6,7 @@ OpenLingo is an Android app for learning Czech. Lessons are grouped into units l
 
 You bring your own API key. Settings shows where to get one (for Gemini, `https://aistudio.google.com/app/apikey`), with an Open page button and a Paste button. The key is stored encrypted on the device and only sent to the service it belongs to.
 
-The model list is fetched live from the service, so no model names are hard-coded. The current model is shown as a chip on every screen that uses AI, and tapping it switches the model for the whole app.
+The model list is fetched live from the service, so no model names are hard-coded. A sparkle icon on every screen that uses AI opens the model picker, and a choice there applies to the whole app.
 
 ## Status
 

@@ -94,7 +94,7 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun Chip() = ModelPickerChip(modelState, VoicePreview(), ModelPickerActions.None)
+    private fun Chip() = ModelPickerButton(modelState, VoicePreview(), ModelPickerActions.None)
 
     private val ref = LessonRef("u3-ordering", "Ordering food", "A1", listOf("accusative singular of feminine nouns (-a to -u)"))
 

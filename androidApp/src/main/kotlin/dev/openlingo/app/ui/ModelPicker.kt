@@ -11,13 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -38,7 +36,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.openlingo.app.ModelController
@@ -68,15 +65,15 @@ class ModelPickerActions(
 }
 
 /**
- * ModelPickerChip shows the current AI model and opens a sheet to switch it. The sheet has a tab for the
- * text model and one for the voice model and voice. Put the chip on every screen that calls the AI, so the
+ * ModelPickerButton is an icon that opens a sheet to switch the AI model. The sheet has a tab for the
+ * text model and one for the voice model and voice. Put the button on every screen that calls the AI, so the
  * model can be changed where a problem shows up.
  */
 @Composable
-fun ModelPickerChip(controller: ModelController, modifier: Modifier = Modifier) {
+fun ModelPickerButton(controller: ModelController, modifier: Modifier = Modifier) {
     val state by controller.state.collectAsStateWithLifecycle()
     val preview by controller.preview.collectAsStateWithLifecycle()
-    ModelPickerChip(
+    ModelPickerButton(
         state = state,
         preview = preview,
         actions = ModelPickerActions(
@@ -91,10 +88,10 @@ fun ModelPickerChip(controller: ModelController, modifier: Modifier = Modifier) 
     )
 }
 
-/** This overload takes the state and the actions, so the chip can be shown in tests without a controller. */
+/** This overload takes the state and the actions, so the button can be shown in tests without a controller. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ModelPickerChip(
+fun ModelPickerButton(
     state: ModelCatalogState,
     preview: VoicePreview,
     actions: ModelPickerActions,
@@ -104,24 +101,13 @@ fun ModelPickerChip(
     var kind by remember { mutableStateOf(ModelKind.TEXT) }
     val c = OL.colors
 
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(c.card)
-            .border(2.dp, c.line, RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button) { open = true }
-            .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            state.selected?.label ?: "Choose model",
-            style = MaterialTheme.typography.titleSmall,
-            color = c.ink,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.widthIn(max = 130.dp),
+    // only an icon, to leave room on small screens. The model name is in the label for screen readers and in the sheet.
+    IconKeycap(onClick = { open = true }, modifier = modifier, size = 40.dp) {
+        AppIcon(
+            painterResource(R.drawable.ic_sparkle),
+            contentDescription = "AI model: ${state.selected?.label ?: "none chosen"}",
+            tint = c.blue,
         )
-        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = c.muted, modifier = Modifier.size(18.dp))
     }
 
     if (open) {

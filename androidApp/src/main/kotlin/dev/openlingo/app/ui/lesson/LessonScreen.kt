@@ -53,7 +53,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.openlingo.app.ModelController
 import dev.openlingo.app.R
-import dev.openlingo.app.ui.ModelPickerChip
+import dev.openlingo.app.ui.ModelPickerButton
 import dev.openlingo.app.ui.components.AppIcon
 import dev.openlingo.app.ui.components.AppProgressBar
 import dev.openlingo.app.ui.components.AppTextField
@@ -78,7 +78,7 @@ fun LessonScreen(viewModel: LessonViewModel, models: ModelController, onOpenSett
         state = state,
         actions = viewModel,
         // the lesson, the tutor and "Ask why" all call the AI, so the model can be switched on every stage
-        modelChip = { ModelPickerChip(models) },
+        modelChip = { ModelPickerButton(models) },
         onOpenSettings = onOpenSettings,
         onBack = onBack,
     )
