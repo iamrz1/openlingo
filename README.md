@@ -1,5 +1,7 @@
 # OpenLingo
 
+<img src="docs/logo.svg" width="96" alt="OpenLingo logo">
+
 OpenLingo is an Android app for learning Czech. Lessons are grouped into units like Duolingo, but each lesson starts with a grammar explanation written by an AI model, and wrong answers are explained by rule.
 
 You bring your own API key. Settings shows where to get one (for Gemini, `https://aistudio.google.com/app/apikey`), with an Open page button and a Paste button. The key is stored encrypted on the device and only sent to the service it belongs to.
