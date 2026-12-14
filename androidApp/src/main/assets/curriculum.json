@@ -3,57 +3,1259 @@
     {
       "id": "u1",
       "title": "Základy",
-      "summary": "Greetings, introductions and the verb být (to be).",
+      "summary": "Greet people, be polite, and say who or what something is.",
       "lessons": [
         {
           "id": "u1-greetings",
           "title": "Greetings and politeness",
           "level": "A1",
-          "grammarFocus": ["formal vs informal address (ty / vy)", "common greetings by time of day"]
+          "grammarFocus": [
+            "formal and informal address: ty and vy",
+            "greetings by time of day: dobré ráno, dobrý den, dobrý večer, dobrou noc",
+            "polite words: prosím, děkuji, promiňte"
+          ],
+          "vocabulary": [
+            "greetings",
+            "polite phrases"
+          ]
+        },
+        {
+          "id": "u1-sounds",
+          "title": "Czech sounds",
+          "level": "A1",
+          "grammarFocus": [
+            "letters with a háček: č, š, ž, ř, ě, ň, ď, ť",
+            "long and short vowels: a and á, u and ú and ů",
+            "stress on the first syllable, and the sounds ch and h"
+          ],
+          "vocabulary": [
+            "words for practising sounds: čaj, řeka, šest, žena"
+          ]
         },
         {
           "id": "u1-byt",
           "title": "The verb být",
           "level": "A1",
-          "grammarFocus": ["present tense of být", "negation with ne-", "word order in short statements"]
+          "grammarFocus": [
+            "present tense: jsem, jsi, je, jsme, jste, jsou",
+            "negation with ne-: nejsem, nejsi, není, nejsou",
+            "word order in short statements and questions"
+          ]
+        },
+        {
+          "id": "u1-review",
+          "title": "Review: Basics",
+          "level": "A1",
+          "grammarFocus": [
+            "formal and informal address: ty and vy",
+            "letters with a háček: č, š, ž, ř, ě, ň, ď, ť",
+            "present tense: jsem, jsi, je, jsme, jste, jsou"
+          ],
+          "review": true
         }
       ]
     },
     {
       "id": "u2",
       "title": "Lidé a věci",
-      "summary": "People and things: gender, pronouns and simple plurals.",
+      "summary": "Name people and things, and ask simple questions.",
       "lessons": [
         {
           "id": "u2-gender",
           "title": "Gender of nouns",
           "level": "A1",
-          "grammarFocus": ["masculine, feminine and neuter", "guessing gender from endings"]
+          "grammarFocus": [
+            "masculine, feminine and neuter",
+            "guessing the gender from the ending: -a, -o, -e, a consonant",
+            "nouns that break the pattern: kolega is masculine"
+          ],
+          "vocabulary": [
+            "people",
+            "everyday objects"
+          ]
         },
         {
           "id": "u2-pronouns",
           "title": "Personal pronouns",
           "level": "A1",
-          "grammarFocus": ["já, ty, on, ona, ono, my, vy, oni", "dropping the subject pronoun"]
+          "grammarFocus": [
+            "já, ty, on, ona, ono, my, vy, oni",
+            "dropping the subject pronoun: Jsem doma",
+            "vy for one person (polite) and for several people"
+          ]
+        },
+        {
+          "id": "u2-demonstratives",
+          "title": "This and that",
+          "level": "A1",
+          "grammarFocus": [
+            "ten, ta, to for masculine, feminine and neuter",
+            "To je… and To jsou… for naming things",
+            "tady and tam: here and there"
+          ],
+          "vocabulary": [
+            "objects in a room"
+          ]
+        },
+        {
+          "id": "u2-plural",
+          "title": "Plural of nouns",
+          "level": "A1",
+          "grammarFocus": [
+            "nominative plural of things: stoly, ženy, města",
+            "masculine nouns for people: studenti, muži",
+            "the verb in the plural: Jsou tady"
+          ]
+        },
+        {
+          "id": "u2-questions",
+          "title": "Questions and negation",
+          "level": "A1",
+          "grammarFocus": [
+            "question words: kdo, co, kde, jak, kolik, proč",
+            "yes/no questions and answering ano or ne",
+            "negation with ne- before the verb: nemám, nejsem"
+          ]
+        },
+        {
+          "id": "u2-review",
+          "title": "Review: People and things",
+          "level": "A1",
+          "grammarFocus": [
+            "masculine, feminine and neuter",
+            "já, ty, on, ona, ono, my, vy, oni",
+            "ten, ta, to for masculine, feminine and neuter",
+            "nominative plural of things: stoly, ženy, města",
+            "question words: kdo, co, kde, jak, kolik, proč"
+          ],
+          "review": true
         }
       ]
     },
     {
       "id": "u3",
-      "title": "Jídlo",
-      "summary": "Food and drink, ordering, and your first look at the accusative case.",
+      "title": "O mně",
+      "summary": "Say who you are, where you are from and what you do.",
       "lessons": [
         {
-          "id": "u3-ordering",
-          "title": "Ordering food",
+          "id": "u3-introductions",
+          "title": "Introducing yourself",
           "level": "A1",
-          "grammarFocus": ["accusative singular of feminine nouns (-a to -u)", "chtít and dát si"]
+          "grammarFocus": [
+            "Jmenuji se… and Jak se jmenujete?",
+            "Jsem z… and nationalities: Čech and Češka, Američan and Američanka",
+            "Těší mě: nice to meet you"
+          ],
+          "vocabulary": [
+            "countries and nationalities",
+            "jobs"
+          ]
         },
         {
-          "id": "u3-numbers",
-          "title": "Numbers 1 to 10",
+          "id": "u3-numbers-20",
+          "title": "Numbers 0 to 20",
           "level": "A1",
-          "grammarFocus": ["cardinal numbers 1 to 10", "pronunciation of ř, č and š"]
+          "grammarFocus": [
+            "cardinal numbers 0 to 20",
+            "age as a set phrase: Je mi dvacet let",
+            "saying phone numbers and counting"
+          ],
+          "vocabulary": [
+            "numbers"
+          ]
+        },
+        {
+          "id": "u3-mit",
+          "title": "The verb mít",
+          "level": "A1",
+          "grammarFocus": [
+            "present tense: mám, máš, má, máme, máte, mají",
+            "Mám + noun: Mám bratra, Mám auto",
+            "Mám čas? Nemám čas as everyday phrases"
+          ]
+        },
+        {
+          "id": "u3-present",
+          "title": "Present tense of regular verbs",
+          "level": "A1",
+          "grammarFocus": [
+            "three main patterns: dělám, mluvím, píšu",
+            "endings for já, ty, on/ona, my, vy, oni",
+            "common verbs: bydlet, pracovat, studovat, učit se"
+          ],
+          "vocabulary": [
+            "everyday verbs"
+          ]
+        },
+        {
+          "id": "u3-adjectives",
+          "title": "Adjectives",
+          "level": "A1",
+          "grammarFocus": [
+            "adjectives agree with the noun: nový stůl, nová kniha, nové auto",
+            "hard adjectives (-ý, -á, -é) and soft ones (-í: moderní)",
+            "být + adjective: Je velký, Je hezká"
+          ],
+          "vocabulary": [
+            "describing words: velký, malý, nový, starý, hezký"
+          ]
+        },
+        {
+          "id": "u3-review",
+          "title": "Review: About me",
+          "level": "A1",
+          "grammarFocus": [
+            "Jmenuji se… and Jak se jmenujete?",
+            "cardinal numbers 0 to 20",
+            "present tense: mám, máš, má, máme, máte, mají",
+            "three main patterns: dělám, mluvím, píšu",
+            "adjectives agree with the noun: nový stůl, nová kniha, nové auto"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u4",
+      "title": "Jídlo",
+      "summary": "Order food and drink, and meet the accusative case.",
+      "lessons": [
+        {
+          "id": "u4-accusative",
+          "title": "Accusative of feminine nouns",
+          "level": "A1",
+          "grammarFocus": [
+            "feminine nouns in -a change to -u: káva → kávu, polévka → polévku",
+            "the accusative is used for what you have, want or order",
+            "feminine nouns that end in a consonant keep their form: noc, věc"
+          ],
+          "vocabulary": [
+            "food and drink"
+          ]
+        },
+        {
+          "id": "u4-ordering",
+          "title": "Ordering with dát si and chtít",
+          "level": "A1",
+          "grammarFocus": [
+            "Dám si… and Chci… followed by the accusative",
+            "ordering politely: Prosím vás, Jedno pivo, prosím, Platit, prosím",
+            "meals: snídaně, oběd, večeře"
+          ],
+          "vocabulary": [
+            "meals",
+            "drinks"
+          ]
+        },
+        {
+          "id": "u4-masculine",
+          "title": "Masculine and neuter nouns in the accusative",
+          "level": "A1",
+          "grammarFocus": [
+            "masculine things and neuter nouns stay the same: dám si čaj, dám si pivo",
+            "masculine nouns for people and animals end in -a: vidím bratra, mám kamaráda",
+            "telling things from people and animals (inanimate and animate)"
+          ]
+        },
+        {
+          "id": "u4-prices",
+          "title": "Numbers to 100 and prices",
+          "level": "A1",
+          "grammarFocus": [
+            "numbers 20 to 100",
+            "Kolik to stojí? and koruna: jedna koruna, dvě koruny, pět korun",
+            "asking for the bill: Zaplatím, prosím"
+          ],
+          "vocabulary": [
+            "numbers",
+            "money"
+          ]
+        },
+        {
+          "id": "u4-review",
+          "title": "Review: Food",
+          "level": "A1",
+          "grammarFocus": [
+            "feminine nouns in -a change to -u: káva → kávu, polévka → polévku",
+            "Dám si… and Chci… followed by the accusative",
+            "masculine things and neuter nouns stay the same: dám si čaj, dám si pivo",
+            "numbers 20 to 100"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u5",
+      "title": "Město",
+      "summary": "Find places and ask the way around town.",
+      "lessons": [
+        {
+          "id": "u5-places",
+          "title": "Places in town",
+          "level": "A1",
+          "grammarFocus": [
+            "Kde je…? and Je to tady, tam, vedle",
+            "places: obchod, banka, pošta, nádraží, škola",
+            "position words: vlevo, vpravo, rovně, naproti"
+          ],
+          "vocabulary": [
+            "places in town"
+          ]
+        },
+        {
+          "id": "u5-locative",
+          "title": "Being in a place: v and na",
+          "level": "A1",
+          "grammarFocus": [
+            "v + locative: v Praze, v obchodě, v kavárně, v metru",
+            "na + locative: na poště, na nádraží, na univerzitě",
+            "which places take v and which take na"
+          ]
+        },
+        {
+          "id": "u5-directions",
+          "title": "Asking for and giving directions",
+          "level": "A1",
+          "grammarFocus": [
+            "Jak se dostanu na nádraží? and Kde je…?",
+            "ready phrases: Jděte rovně, doleva, doprava",
+            "Je to daleko? and Je to blízko?"
+          ],
+          "vocabulary": [
+            "directions"
+          ]
+        },
+        {
+          "id": "u5-motion",
+          "title": "Going places: jít, jet, do and na",
+          "level": "A1",
+          "grammarFocus": [
+            "jít and jet: jdu, jdeš, jde and jedu, jedeš, jede",
+            "do + genitive for going into a place: do školy, do obchodu",
+            "na + accusative for going to some places and events: na poštu, na nádraží"
+          ]
+        },
+        {
+          "id": "u5-review",
+          "title": "Review: The city",
+          "level": "A1",
+          "grammarFocus": [
+            "Kde je…? and Je to tady, tam, vedle",
+            "v + locative: v Praze, v obchodě, v kavárně, v metru",
+            "Jak se dostanu na nádraží? and Kde je…?",
+            "jít and jet: jdu, jdeš, jde and jedu, jedeš, jede"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u6",
+      "title": "Čas",
+      "summary": "Talk about days, the time and your daily routine.",
+      "lessons": [
+        {
+          "id": "u6-days",
+          "title": "Days and months",
+          "level": "A1",
+          "grammarFocus": [
+            "days of the week and months",
+            "v + day or month: v pondělí, v lednu",
+            "dnes, zítra, včera"
+          ],
+          "vocabulary": [
+            "days",
+            "months"
+          ]
+        },
+        {
+          "id": "u6-clock",
+          "title": "Telling the time",
+          "level": "A1",
+          "grammarFocus": [
+            "Kolik je hodin? Je jedna hodina, Jsou dvě hodiny, Je pět hodin",
+            "ve + hour: ve tři hodiny",
+            "half and quarter hours: půl druhé, čtvrt na tři"
+          ],
+          "vocabulary": [
+            "time"
+          ]
+        },
+        {
+          "id": "u6-routine",
+          "title": "Daily routine and reflexive verbs",
+          "level": "A1",
+          "grammarFocus": [
+            "reflexive verbs with se: učit se, dívat se, bavit se",
+            "se goes in the second place: Dnes se učím",
+            "daily verbs: vstávat, snídat, pracovat, spát"
+          ],
+          "vocabulary": [
+            "daily routine"
+          ]
+        },
+        {
+          "id": "u6-frequency",
+          "title": "How often",
+          "level": "A1",
+          "grammarFocus": [
+            "vždy, často, někdy, málokdy, nikdy",
+            "a negative word needs ne- on the verb: Nikdy nechodím",
+            "kdy? and v kolik hodin?"
+          ]
+        },
+        {
+          "id": "u6-review",
+          "title": "Review: Time",
+          "level": "A1",
+          "grammarFocus": [
+            "days of the week and months",
+            "Kolik je hodin? Je jedna hodina, Jsou dvě hodiny, Je pět hodin",
+            "reflexive verbs with se: učit se, dívat se, bavit se",
+            "vždy, často, někdy, málokdy, nikdy"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u7",
+      "title": "Rodina a domov",
+      "summary": "Talk about your family and your home.",
+      "lessons": [
+        {
+          "id": "u7-family",
+          "title": "Family and relatives",
+          "level": "A1",
+          "grammarFocus": [
+            "family words: matka, otec, bratr, sestra, babička, dědeček",
+            "Mám bratra and Nemám sestru as everyday phrases",
+            "asking: Máš sourozence?"
+          ],
+          "vocabulary": [
+            "family"
+          ]
+        },
+        {
+          "id": "u7-possessives",
+          "title": "My, your, our",
+          "level": "A1",
+          "grammarFocus": [
+            "můj, tvůj, náš, váš with the gender of the noun: můj dům, moje kniha, moje auto",
+            "jeho, její, jejich do not change",
+            "To je můj… and Kdo je to?"
+          ]
+        },
+        {
+          "id": "u7-home",
+          "title": "Home and rooms",
+          "level": "A1",
+          "grammarFocus": [
+            "rooms and furniture: kuchyně, pokoj, ložnice, stůl, postel",
+            "V bytě je… and Je tam…",
+            "bydlet v bytě, v domě, v Praze"
+          ],
+          "vocabulary": [
+            "rooms",
+            "furniture"
+          ]
+        },
+        {
+          "id": "u7-nemam",
+          "title": "Not having: nemám",
+          "level": "A1",
+          "grammarFocus": [
+            "after nemám the noun takes the genitive in careful Czech: nemám sestry, nemám bratra, nemám auta",
+            "everyday speech often keeps the accusative: nemám sestru",
+            "Mám? and Nemám? as question and answer"
+          ]
+        },
+        {
+          "id": "u7-review",
+          "title": "Review: Family and home",
+          "level": "A1",
+          "grammarFocus": [
+            "family words: matka, otec, bratr, sestra, babička, dědeček",
+            "můj, tvůj, náš, váš with the gender of the noun: můj dům, moje kniha, moje auto",
+            "rooms and furniture: kuchyně, pokoj, ložnice, stůl, postel",
+            "after nemám the noun takes the genitive in careful Czech: nemám sestry, nemám bratra, nemám auta"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u8",
+      "title": "Nakupování",
+      "summary": "Shop, describe things and talk about quantities.",
+      "lessons": [
+        {
+          "id": "u8-shops",
+          "title": "In the shop",
+          "level": "A1",
+          "grammarFocus": [
+            "Potřebuju… and Máte…? followed by the accusative",
+            "Kolik to stojí? and Je to drahé, Je to levné",
+            "shops: obchod, supermarket, lékárna, pekárna"
+          ],
+          "vocabulary": [
+            "shops",
+            "shopping phrases"
+          ]
+        },
+        {
+          "id": "u8-colours",
+          "title": "Colours and clothes",
+          "level": "A1",
+          "grammarFocus": [
+            "colours as adjectives: červený, modrá, zelené",
+            "clothes: tričko, kalhoty, boty, bunda",
+            "the adjective agrees with the noun: modrý svetr, modrá bunda, modré tričko"
+          ],
+          "vocabulary": [
+            "colours",
+            "clothes"
+          ]
+        },
+        {
+          "id": "u8-adjective-accusative",
+          "title": "Adjectives in the accusative",
+          "level": "A1",
+          "grammarFocus": [
+            "feminine -á → -ou: mám novou knihu",
+            "masculine people and animals take -ého: vidím nového kamaráda; things and neuter stay the same: chci nový telefon",
+            "Chci, Potřebuju, Mám rád + adjective + noun"
+          ]
+        },
+        {
+          "id": "u8-counting",
+          "title": "Counting things: 2 to 4 and 5 and more",
+          "level": "A1",
+          "grammarFocus": [
+            "one káva, two to four kávy",
+            "five and more take the genitive plural: pět káv",
+            "koruna, koruny, korun and pivo, piva, piv"
+          ],
+          "vocabulary": [
+            "quantities"
+          ]
+        },
+        {
+          "id": "u8-review",
+          "title": "Review: Shopping",
+          "level": "A1",
+          "grammarFocus": [
+            "Potřebuju… and Máte…? followed by the accusative",
+            "colours as adjectives: červený, modrá, zelené",
+            "feminine -á → -ou: mám novou knihu",
+            "one káva, two to four kávy"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u9",
+      "title": "Cestování",
+      "summary": "Travel, talk about the past and make plans.",
+      "lessons": [
+        {
+          "id": "u9-transport",
+          "title": "Transport and tickets",
+          "level": "A1",
+          "grammarFocus": [
+            "by means of transport: Jedu autobusem, vlakem, tramvají",
+            "Jednu jízdenku do Brna, prosím (do + genitive)",
+            "Kdy jede vlak? and nástupiště, zastávka, odjezd, příjezd"
+          ],
+          "vocabulary": [
+            "transport",
+            "travel"
+          ]
+        },
+        {
+          "id": "u9-past",
+          "title": "The past tense",
+          "level": "A1",
+          "grammarFocus": [
+            "the l-participle: dělal, dělala, dělalo, dělali",
+            "jsem, jsi, jsme, jste before the participle, none in the 3rd person: dělal jsem, ona dělala",
+            "včera, minulý týden"
+          ]
+        },
+        {
+          "id": "u9-past-irregular",
+          "title": "Past tense of být, mít and jít",
+          "level": "A1",
+          "grammarFocus": [
+            "byl, byla, bylo, byli",
+            "měl, měla, mělo, měli",
+            "šel, šla, šlo, šli"
+          ]
+        },
+        {
+          "id": "u9-future",
+          "title": "The future with budu",
+          "level": "A1",
+          "grammarFocus": [
+            "budu, budeš, bude, budeme, budete, budou + infinitive",
+            "zítra budu pracovat, příští týden",
+            "být in the future: Zítra budu doma"
+          ]
+        },
+        {
+          "id": "u9-review",
+          "title": "Review: Travel",
+          "level": "A1",
+          "grammarFocus": [
+            "by means of transport: Jedu autobusem, vlakem, tramvají",
+            "the l-participle: dělal, dělala, dělalo, dělali",
+            "byl, byla, bylo, byli",
+            "budu, budeš, bude, budeme, budete, budou + infinitive"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u10",
+      "title": "Volný čas",
+      "summary": "Say what you like, can and must do, and talk about the weather.",
+      "lessons": [
+        {
+          "id": "u10-modals",
+          "title": "Can, must, want and know how",
+          "level": "A1",
+          "grammarFocus": [
+            "moct, muset, chtít, umět + infinitive: můžu, musím, chci, umím",
+            "questions and negation: Můžu? Nemůžu",
+            "word order with two verbs"
+          ]
+        },
+        {
+          "id": "u10-likes",
+          "title": "Likes and hobbies",
+          "level": "A1",
+          "grammarFocus": [
+            "rád and ráda with a verb: rád čtu, ráda plavu",
+            "mám rád + accusative: mám rád kávu",
+            "hobbies: sport, hudba, čtení, film"
+          ],
+          "vocabulary": [
+            "hobbies"
+          ]
+        },
+        {
+          "id": "u10-instrumental",
+          "title": "With someone: s and the instrumental",
+          "level": "A1",
+          "grammarFocus": [
+            "masculine and neuter -em: s kamarádem, s dítětem",
+            "feminine -a → -ou: se sestrou, s kamarádkou",
+            "s or se: se sestrou, se mnou"
+          ]
+        },
+        {
+          "id": "u10-weather",
+          "title": "Weather and seasons",
+          "level": "A1",
+          "grammarFocus": [
+            "weather phrases: prší, sněží, je teplo, je zima, svítí slunce",
+            "seasons: na jaře, v létě, na podzim, v zimě",
+            "Jaké je počasí?"
+          ],
+          "vocabulary": [
+            "weather",
+            "seasons"
+          ]
+        },
+        {
+          "id": "u10-review",
+          "title": "A1 final review",
+          "level": "A1",
+          "grammarFocus": [
+            "moct, muset, chtít, umět + infinitive: můžu, musím, chci, umím",
+            "rád and ráda with a verb: rád čtu, ráda plavu",
+            "masculine and neuter -em: s kamarádem, s dítětem",
+            "weather phrases: prší, sněží, je teplo, je zima, svítí slunce",
+            "present tense of regular verbs and the verbs být and mít",
+            "the accusative and the locative",
+            "the past tense and the future with budu"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u11",
+      "title": "Příběhy",
+      "summary": "Tell what happened, using the past tense with confidence.",
+      "lessons": [
+        {
+          "id": "u11-past-full",
+          "title": "The past tense in full",
+          "level": "A2",
+          "grammarFocus": [
+            "all persons and numbers: dělal jsem, dělala jsi, dělali jsme",
+            "polite vy for one person: byl jste, byla jste",
+            "the participle agrees with the subject in gender and number"
+          ]
+        },
+        {
+          "id": "u11-clitics",
+          "title": "Where jsem and se go",
+          "level": "A2",
+          "grammarFocus": [
+            "jsem, jsi, jsme, jste and se take the second place in the clause",
+            "when both are there, jsem comes first: Včera jsem se učil",
+            "a word or phrase starts the clause, then the short words: Včera jsem…, Dnes se…"
+          ]
+        },
+        {
+          "id": "u11-past-time",
+          "title": "Talking about the past",
+          "level": "A2",
+          "grammarFocus": [
+            "včera, minulý týden, minulý rok, před týdnem (před + instrumental)",
+            "už and ještě ne: Už jsem jedl, Ještě jsem nejedl",
+            "nejdřív, potom, pak, nakonec for telling things in order"
+          ],
+          "vocabulary": [
+            "time expressions"
+          ]
+        },
+        {
+          "id": "u11-past-irregular",
+          "title": "More irregular past forms",
+          "level": "A2",
+          "grammarFocus": [
+            "mohl, musel, chtěl, uměl",
+            "řekl, přišel, odešel, jel",
+            "negative past: nebyl jsem, nešel jsem"
+          ]
+        },
+        {
+          "id": "u11-review",
+          "title": "Review: Stories",
+          "level": "A2",
+          "grammarFocus": [
+            "all persons and numbers: dělal jsem, dělala jsi, dělali jsme",
+            "jsem, jsi, jsme, jste and se take the second place in the clause",
+            "včera, minulý týden, minulý rok, před týdnem (před + instrumental)",
+            "mohl, musel, chtěl, uměl"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u12",
+      "title": "Lidé kolem nás",
+      "summary": "Give things to people, say what you like, and call people by name.",
+      "lessons": [
+        {
+          "id": "u12-dative-sg",
+          "title": "Dative singular: giving to someone",
+          "level": "A2",
+          "grammarFocus": [
+            "masculine -ovi or -u: bratrovi, kamarádovi",
+            "feminine -a → -e or -ě: sestře, kamarádce",
+            "neuter -u or -i: autu, dítěti"
+          ]
+        },
+        {
+          "id": "u12-dative-pronouns",
+          "title": "Dative pronouns",
+          "level": "A2",
+          "grammarFocus": [
+            "mi, ti, mu, jí, nám, vám, jim",
+            "dát, říct, pomoct, koupit + dative: Dám ti to, Řeknu vám to",
+            "the short forms go in the second place: Pomůžu ti"
+          ]
+        },
+        {
+          "id": "u12-dative-verbs",
+          "title": "Verbs and phrases with the dative",
+          "level": "A2",
+          "grammarFocus": [
+            "líbit se: Líbí se mi ten film",
+            "chutnat, patřit, pomáhat, děkovat, telefonovat + dative",
+            "feelings with the dative: Je mi zima, Je mi dobře"
+          ]
+        },
+        {
+          "id": "u12-vocative",
+          "title": "Calling people: the vocative",
+          "level": "A2",
+          "grammarFocus": [
+            "masculine -e or -u: Petře, pane Nováku",
+            "feminine -a → -o: Jano, paní učitelko",
+            "informal speech often uses the plain name: Ahoj, Petře! and Ahoj, Petr! are both heard"
+          ]
+        },
+        {
+          "id": "u12-review",
+          "title": "Review: People around us",
+          "level": "A2",
+          "grammarFocus": [
+            "masculine -ovi or -u: bratrovi, kamarádovi",
+            "mi, ti, mu, jí, nám, vám, jim",
+            "líbit se: Líbí se mi ten film",
+            "masculine -e or -u: Petře, pane Nováku"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u13",
+      "title": "Kolik a odkud",
+      "summary": "Say where from, how much, and when: the genitive.",
+      "lessons": [
+        {
+          "id": "u13-genitive-sg",
+          "title": "Genitive singular",
+          "level": "A2",
+          "grammarFocus": [
+            "masculine -a, -u or -e: bratra, cukru, koláče",
+            "feminine -a → -y: kávy, polévky",
+            "neuter -a: auta, města"
+          ]
+        },
+        {
+          "id": "u13-genitive-prepositions",
+          "title": "Prepositions with the genitive",
+          "level": "A2",
+          "grammarFocus": [
+            "do, z, od, u, bez: do školy, z Prahy, u lékaře, bez cukru",
+            "vedle, kolem, naproti, podle: vedle banky",
+            "do and z for going into and coming out of a place"
+          ]
+        },
+        {
+          "id": "u13-quantity",
+          "title": "How much: quantities and the genitive",
+          "level": "A2",
+          "grammarFocus": [
+            "sklenice vody, kousek koláče, kilo chleba, láhev piva",
+            "hodně, málo, trochu, dost + genitive: hodně lidí",
+            "kolik + genitive: Kolik lidí je tam?"
+          ],
+          "vocabulary": [
+            "quantities",
+            "containers"
+          ]
+        },
+        {
+          "id": "u13-dates",
+          "title": "Dates and ages",
+          "level": "A2",
+          "grammarFocus": [
+            "Kolikátého je? Dnes je pátého května",
+            "ordinal numbers in the genitive for dates: prvního, druhého, třetího",
+            "Narodil jsem se dvanáctého dubna"
+          ],
+          "vocabulary": [
+            "months",
+            "ordinal numbers"
+          ]
+        },
+        {
+          "id": "u13-review",
+          "title": "Review: How much and from where",
+          "level": "A2",
+          "grammarFocus": [
+            "masculine -a, -u or -e: bratra, cukru, koláče",
+            "do, z, od, u, bez: do školy, z Prahy, u lékaře, bez cukru",
+            "sklenice vody, kousek koláče, kilo chleba, láhev piva",
+            "Kolikátého je? Dnes je pátého května"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u14",
+      "title": "Společně",
+      "summary": "Talk about doing things together and where things are.",
+      "lessons": [
+        {
+          "id": "u14-instrumental",
+          "title": "Instrumental singular",
+          "level": "A2",
+          "grammarFocus": [
+            "masculine and neuter -em: s bratrem, s dítětem",
+            "feminine -a → -ou: se sestrou, s kávou",
+            "prepositions with the instrumental: s, před, za, nad, pod, mezi"
+          ]
+        },
+        {
+          "id": "u14-means",
+          "title": "By what means, and being something",
+          "level": "A2",
+          "grammarFocus": [
+            "by means of: jet vlakem, psát tužkou, platit kartou",
+            "být + instrumental for jobs: Chci být lékařem (Jsem učitel is also correct)",
+            "with people: Mluvím s kamarádem"
+          ]
+        },
+        {
+          "id": "u14-two-cases",
+          "title": "Where and where to",
+          "level": "A2",
+          "grammarFocus": [
+            "na, za, před, nad, pod, mezi: position and movement take different cases (Jsem za domem, Jdu za dům)",
+            "v changes to do for movement: Jsem v obchodě, Jdu do obchodu",
+            "na stays but changes case: Jsem na poště, Jdu na poštu"
+          ]
+        },
+        {
+          "id": "u14-review",
+          "title": "Review: Together",
+          "level": "A2",
+          "grammarFocus": [
+            "masculine and neuter -em: s bratrem, s dítětem",
+            "by means of: jet vlakem, psát tužkou, platit kartou",
+            "na, za, před, nad, pod, mezi: position and movement take different cases (Jsem za domem, Jdu za dům)"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u15",
+      "title": "Více věcí",
+      "summary": "Talk about more than one thing.",
+      "lessons": [
+        {
+          "id": "u15-nominative-plural",
+          "title": "Nominative plural in full",
+          "level": "A2",
+          "grammarFocus": [
+            "masculine people: studenti, kamarádi, učitelé",
+            "masculine things and feminine nouns: stoly, ženy, růže",
+            "neuter nouns: města, and -í nouns stay the same: nádraží"
+          ]
+        },
+        {
+          "id": "u15-accusative-plural",
+          "title": "Accusative plural",
+          "level": "A2",
+          "grammarFocus": [
+            "masculine people take -y: vidím studenty",
+            "things and feminine nouns equal the nominative plural: mám stoly, vidím ženy",
+            "neuter -a: vidím města"
+          ]
+        },
+        {
+          "id": "u15-adjectives-plural",
+          "title": "Adjectives in the plural",
+          "level": "A2",
+          "grammarFocus": [
+            "nové stoly, nové knihy, nová auta",
+            "masculine people: noví studenti",
+            "být + plural adjective: Jsou velké, Jsou velcí"
+          ]
+        },
+        {
+          "id": "u15-review",
+          "title": "Review: More things",
+          "level": "A2",
+          "grammarFocus": [
+            "masculine people: studenti, kamarádi, učitelé",
+            "masculine people take -y: vidím studenty",
+            "nové stoly, nové knihy, nová auta"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u16",
+      "title": "Dělat a udělat",
+      "summary": "Choose between unfinished and finished actions.",
+      "lessons": [
+        {
+          "id": "u16-aspect",
+          "title": "Imperfective and perfective verbs",
+          "level": "A2",
+          "grammarFocus": [
+            "imperfective for ongoing or repeated actions: dělat, psát, číst",
+            "perfective for finished actions: udělat, napsat, přečíst",
+            "Psal jsem dopis (I was writing a letter) and Napsal jsem dopis (I wrote it)"
+          ]
+        },
+        {
+          "id": "u16-future-perfective",
+          "title": "Future with perfective verbs",
+          "level": "A2",
+          "grammarFocus": [
+            "the present forms of a perfective verb mean the future: napíšu, přečtu, udělám",
+            "imperfective verbs use budu: budu psát",
+            "Zítra to udělám and Teď to dělám"
+          ]
+        },
+        {
+          "id": "u16-pairs",
+          "title": "Making pairs",
+          "level": "A2",
+          "grammarFocus": [
+            "prefix pairs: dělat – udělat, psát – napsat, vařit – uvařit, číst – přečíst",
+            "other pairs: koupit – kupovat, dát – dávat, říct – říkat",
+            "learn both forms of a verb together"
+          ]
+        },
+        {
+          "id": "u16-review",
+          "title": "Review: Doing and having done",
+          "level": "A2",
+          "grammarFocus": [
+            "imperfective for ongoing or repeated actions: dělat, psát, číst",
+            "the present forms of a perfective verb mean the future: napíšu, přečtu, udělám",
+            "prefix pairs: dělat – udělat, psát – napsat, vařit – uvařit, číst – přečíst"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u17",
+      "title": "Lepší a větší",
+      "summary": "Compare things and say which is best.",
+      "lessons": [
+        {
+          "id": "u17-comparative",
+          "title": "The comparative",
+          "level": "A2",
+          "grammarFocus": [
+            "-ější or -ší: nový → novější, rychlý → rychlejší, hezký → hezčí",
+            "irregular: dobrý → lepší, špatný → horší, velký → větší, malý → menší",
+            "než: Praha je větší než Brno"
+          ]
+        },
+        {
+          "id": "u17-superlative",
+          "title": "The superlative",
+          "level": "A2",
+          "grammarFocus": [
+            "nej- + comparative: nejlepší, nejnovější, největší",
+            "with z or ve: nejlepší ze všech, nejstarší ve městě",
+            "nejvíc, nejméně, nejradši"
+          ]
+        },
+        {
+          "id": "u17-adverbs",
+          "title": "Adverbs and comparing them",
+          "level": "A2",
+          "grammarFocus": [
+            "adjective → adverb: dobrý → dobře, rychlý → rychle",
+            "comparative adverbs: lépe or líp, rychleji, víc, míň",
+            "rád → radši → nejradši"
+          ]
+        },
+        {
+          "id": "u17-equality",
+          "title": "Equal and different",
+          "level": "A2",
+          "grammarFocus": [
+            "stejně… jako and tak… jako",
+            "stejný jako and jiný než",
+            "tolik… kolik"
+          ]
+        },
+        {
+          "id": "u17-review",
+          "title": "Review: Better and bigger",
+          "level": "A2",
+          "grammarFocus": [
+            "-ější or -ší: nový → novější, rychlý → rychlejší, hezký → hezčí",
+            "nej- + comparative: nejlepší, nejnovější, největší",
+            "adjective → adverb: dobrý → dobře, rychlý → rychle",
+            "stejně… jako and tak… jako"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u18",
+      "title": "Prosby a rady",
+      "summary": "Ask politely, give instructions and advise.",
+      "lessons": [
+        {
+          "id": "u18-conditional",
+          "title": "Polite requests with bych",
+          "level": "A2",
+          "grammarFocus": [
+            "bych, bys, by, bychom, byste, by + the l-participle",
+            "Chtěl bych…, Mohl bych…, Mohl byste mi pomoct?",
+            "bych and byste go in the second place"
+          ]
+        },
+        {
+          "id": "u18-imperative",
+          "title": "Giving instructions: the imperative",
+          "level": "A2",
+          "grammarFocus": [
+            "from the present stem: dělat → dělej, mluvit → mluv, psát → piš",
+            "plural and polite: dělejte, mluvte, pište",
+            "ready phrases: Pojď sem, Počkejte, Otevři okno"
+          ]
+        },
+        {
+          "id": "u18-negative-imperative",
+          "title": "Negative commands",
+          "level": "A2",
+          "grammarFocus": [
+            "negative commands use the imperfective verb: Nedělej to!, Neotvírej to",
+            "ne- goes before the verb: Nechoď tam, Nekřič",
+            "polite warnings: Pozor! Nezapomeňte"
+          ]
+        },
+        {
+          "id": "u18-advice",
+          "title": "Giving advice",
+          "level": "A2",
+          "grammarFocus": [
+            "měl bys and měl byste + infinitive",
+            "Radši bys…, Doporučuju ti…",
+            "Já bych… and Na tvém místě bych…"
+          ]
+        },
+        {
+          "id": "u18-review",
+          "title": "Review: Requests and advice",
+          "level": "A2",
+          "grammarFocus": [
+            "bych, bys, by, bychom, byste, by + the l-participle",
+            "from the present stem: dělat → dělej, mluvit → mluv, psát → piš",
+            "negative commands use the imperfective verb: Nedělej to!, Neotvírej to",
+            "měl bys and měl byste + infinitive"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u19",
+      "title": "Zdraví a práce",
+      "summary": "Describe how you feel, visit the doctor and talk about work.",
+      "lessons": [
+        {
+          "id": "u19-body",
+          "title": "The body and how you feel",
+          "level": "A2",
+          "grammarFocus": [
+            "body words: hlava, ruka, noha, záda, břicho",
+            "Bolí mě hlava, Bolí mě záda (mě is accusative)",
+            "Je mi špatně and Je mi zima (dative feelings)"
+          ],
+          "vocabulary": [
+            "body",
+            "health"
+          ]
+        },
+        {
+          "id": "u19-doctor",
+          "title": "At the doctor",
+          "level": "A2",
+          "grammarFocus": [
+            "Jdu k lékaři (k + dative) and Byl jsem u lékaře (u + genitive)",
+            "symptoms: Mám rýmu, kašel, horečku",
+            "Mám objednaný termín and Potřebuju recept"
+          ],
+          "vocabulary": [
+            "health",
+            "medicine"
+          ]
+        },
+        {
+          "id": "u19-work",
+          "title": "Work and school",
+          "level": "A2",
+          "grammarFocus": [
+            "Pracuju jako… and Pracuju v…",
+            "studovat na univerzitě, chodit do práce",
+            "jobs and workplaces: lékař, učitel, kancelář, nemocnice"
+          ],
+          "vocabulary": [
+            "jobs",
+            "workplaces"
+          ]
+        },
+        {
+          "id": "u19-reasons",
+          "title": "Because, so and although",
+          "level": "A2",
+          "grammarFocus": [
+            "protože for the reason, proto for the result: Jsem nemocný, proto zůstanu doma",
+            "i když: Jdu do práce, i když jsem nemocný",
+            "a, ale, nebo for linking simple sentences"
+          ]
+        },
+        {
+          "id": "u19-review",
+          "title": "Review: Health and work",
+          "level": "A2",
+          "grammarFocus": [
+            "body words: hlava, ruka, noha, záda, břicho",
+            "Jdu k lékaři (k + dative) and Byl jsem u lékaře (u + genitive)",
+            "Pracuju jako… and Pracuju v…",
+            "protože for the reason, proto for the result: Jsem nemocný, proto zůstanu doma"
+          ],
+          "review": true
+        }
+      ]
+    },
+    {
+      "id": "u20",
+      "title": "Spojujeme věty",
+      "summary": "Join sentences into longer ones.",
+      "lessons": [
+        {
+          "id": "u20-relative",
+          "title": "Relative clauses with který",
+          "level": "A2",
+          "grammarFocus": [
+            "který, která, které agree with the noun in gender and number: kamarád, který bydlí v Praze",
+            "the case depends on the clause: kniha, kterou čtu (accusative)",
+            "a comma separates the clause"
+          ]
+        },
+        {
+          "id": "u20-that",
+          "title": "That-clauses: že and jestli",
+          "level": "A2",
+          "grammarFocus": [
+            "Myslím, že… and Vím, že…",
+            "Nevím, jestli… for a yes/no question inside a sentence",
+            "the comma before že and jestli"
+          ]
+        },
+        {
+          "id": "u20-when",
+          "title": "When, if and while",
+          "level": "A2",
+          "grammarFocus": [
+            "když for when and if: Když prší, zůstanu doma",
+            "až for a future moment: Až přijdu domů, zavolám ti",
+            "zatímco (while) and než (before): Než odejdu, zavolám ti"
+          ]
+        },
+        {
+          "id": "u20-review",
+          "title": "A2 final review",
+          "level": "A2",
+          "grammarFocus": [
+            "který, která, které agree with the noun in gender and number: kamarád, který bydlí v Praze",
+            "Myslím, že… and Vím, že…",
+            "když for when and if: Když prší, zůstanu doma",
+            "the past tense and the future",
+            "the cases: accusative, locative, genitive, dative and instrumental",
+            "aspect, the comparative, the imperative and bych"
+          ],
+          "review": true
         }
       ]
     }

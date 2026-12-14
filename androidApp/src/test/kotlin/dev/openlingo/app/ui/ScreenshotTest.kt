@@ -235,4 +235,12 @@ class ScreenshotTest {
             }
         }
     }
+
+    @Test
+    fun homeWithTheRealFirstUnit() {
+        val real = dev.openlingo.shared.curriculum.parseCurriculum(java.io.File("src/main/assets/curriculum.json").readText())
+        val firstUnit = Curriculum(listOf(real.units.first()))
+        val path = buildPath(firstUnit, setOf("u1-greetings"))
+        show { HomeContent(HomeUiState(path = path), onOpenLesson = {}, onOpenSettings = {}) }
+    }
 }

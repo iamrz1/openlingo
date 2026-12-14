@@ -234,7 +234,14 @@ private fun LessonNode(node: PathNode, offsetX: Dp, onClick: () -> Unit) {
                 if (node.state == NodeState.DONE) {
                     Icon(Icons.Filled.Star, contentDescription = "Done", tint = icon, modifier = Modifier.size(34.dp))
                 } else {
-                    Icon(painterResource(R.drawable.ic_book), contentDescription = "Open lesson", tint = icon, modifier = Modifier.size(32.dp))
+                    // a review closes the unit, so it gets the trophy instead of the book
+                    val review = node.lesson.review
+                    Icon(
+                        painterResource(if (review) R.drawable.ic_trophy else R.drawable.ic_book),
+                        contentDescription = if (review) "Open the review" else "Open lesson",
+                        tint = icon,
+                        modifier = Modifier.size(32.dp),
+                    )
                 }
             }
         }
