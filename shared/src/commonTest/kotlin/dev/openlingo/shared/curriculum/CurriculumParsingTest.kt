@@ -39,4 +39,21 @@ class CurriculumParsingTest {
         assertEquals("Být", assertNotNull(curriculum.lesson("u1-l2")).title)
         assertNull(curriculum.lesson("missing"))
     }
+
+    @Test
+    fun readsVocabularyAndReviewFlagsAndDefaultsToNone() {
+        val raw = """
+            {"units": [{"id": "u1", "title": "T", "summary": "S", "lessons": [
+              {"id": "a", "title": "A", "vocabulary": ["food", "prices"]},
+              {"id": "b", "title": "Review", "review": true}
+            ]}]}
+        """.trimIndent()
+
+        val lessons = parseCurriculum(raw).units[0].lessons
+
+        assertEquals(listOf("food", "prices"), lessons[0].vocabulary)
+        assertEquals(false, lessons[0].review)
+        assertEquals(true, lessons[1].review)
+        assertEquals(emptyList(), lessons[1].vocabulary)
+    }
 }

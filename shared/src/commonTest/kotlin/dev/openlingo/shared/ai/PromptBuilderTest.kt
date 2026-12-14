@@ -45,4 +45,26 @@ class PromptBuilderTest {
         assertTrue(prompt.contains("Learner's answer: káva"))
         assertTrue(PromptBuilder.askWhySystemInstruction().contains("specific difference"))
     }
+
+    @Test
+    fun lessonPromptListsVocabularyAndGrammarPoints() {
+        val prompt = PromptBuilder.lessonPrompt(
+            dev.openlingo.shared.domain.LessonRef("l", "Food", "A1", listOf("accusative"), vocabulary = listOf("food and drink", "prices")),
+        )
+
+        assertTrue(prompt.contains("Vocabulary: food and drink, prices"))
+        assertTrue(prompt.contains("Grammar points: accusative"))
+        assertFalse(prompt.contains("review lesson"))
+    }
+
+    @Test
+    fun aReviewLessonIsToldToTeachNothingNew() {
+        val prompt = PromptBuilder.lessonPrompt(
+            dev.openlingo.shared.domain.LessonRef("l", "Review: Food", "A1", listOf("accusative", "numbers"), review = true),
+        )
+
+        assertTrue(prompt.contains("review lesson"))
+        assertTrue(prompt.contains("Teach no new grammar"))
+        assertTrue(prompt.contains("Grammar points: accusative, numbers"))
+    }
 }
