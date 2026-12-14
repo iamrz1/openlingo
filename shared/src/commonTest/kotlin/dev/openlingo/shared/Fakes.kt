@@ -135,7 +135,12 @@ class FakeTutor(private val judgement: Any = Judgement(false, "No.")) : Tutor {
         return judgement as Judgement
     }
 
-    override suspend fun askWhy(lesson: Lesson, exercise: Exercise?, question: String) = "Because."
+    var askedWith: Triple<Exercise?, String?, String>? = null
+
+    override suspend fun askWhy(lesson: Lesson, exercise: Exercise?, given: String?, question: String): String {
+        askedWith = Triple(exercise, given, question)
+        return "Because."
+    }
 }
 
 const val LESSON_JSON = """

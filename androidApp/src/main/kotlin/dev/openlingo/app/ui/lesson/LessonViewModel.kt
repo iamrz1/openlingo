@@ -49,7 +49,23 @@ data class LessonUiState(
     val voiceNote: String? = null,
 )
 
-class LessonViewModel(private val container: AppContainer, private val lessonId: String) : ViewModel() {
+/** LessonActions is what the lesson screens can ask for. The ViewModel does the work, and tests can pass a fake. */
+interface LessonActions {
+    fun load(forceRefresh: Boolean)
+    fun startPractice()
+    fun onInputChange(value: String)
+    fun check()
+    fun next()
+    fun retryLesson()
+    fun onQuestionChange(value: String)
+    fun askWhy()
+    fun play(text: String, slow: Boolean = false)
+    fun listen()
+    fun micDenied()
+    fun stopVoice()
+}
+
+class LessonViewModel(private val container: AppContainer, private val lessonId: String) : ViewModel(), LessonActions {
     private val _state = MutableStateFlow(LessonUiState())
     val state: StateFlow<LessonUiState> = _state.asStateFlow()
 
@@ -65,7 +81,7 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
         load(forceRefresh = false)
     }
 
-    fun load(forceRefresh: Boolean) {
+    override fun load(forceRefresh: Boolean) {
         loadJob?.cancel()
         stopVoice()
         _state.value = LessonUiState(stage = Stage.Loading, ref = _state.value.ref, micAvailable = _state.value.micAvailable)
@@ -96,13 +112,13 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
         }
     }
 
-    fun startPractice() {
+    override fun startPractice() {
         publish(Stage.Practice)
     }
 
-    fun onInputChange(value: String) = _state.update { it.copy(input = value) }
+    override fun onInputChange(value: String) = _state.update { it.copy(input = value) }
 
-    fun check() {
+    override fun check() {
         val s = session ?: return
         val given = _state.value.input.trim()
         if (given.isEmpty() || _state.value.checking || _state.value.feedback != null) return
@@ -113,28 +129,32 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
         }
     }
 
-    fun next() {
+    override fun next() {
         val s = session ?: return
         s.next()
+        if (s.finished) {
+            // finishing the exercises is what completes a lesson, so the path can move on
+            viewModelScope.launch { container.progressStore.markCompleted(lessonId) }
+        }
         publish(if (s.finished) Stage.Done else Stage.Practice)
     }
 
-    fun retryLesson() {
+    override fun retryLesson() {
         val s = session ?: return
         session = PracticeSession(s.lesson, container.tutor)
         publish(Stage.Practice)
     }
 
-    fun onQuestionChange(value: String) = _state.update { it.copy(ask = it.ask.copy(question = value, error = null)) }
+    override fun onQuestionChange(value: String) = _state.update { it.copy(ask = it.ask.copy(question = value, error = null)) }
 
-    fun askWhy() {
+    override fun askWhy() {
         val s = session ?: return
         val question = _state.value.ask.question.trim()
         if (question.isEmpty() || _state.value.ask.asking) return
         _state.update { it.copy(ask = it.ask.copy(asking = true, answer = null, error = null)) }
         viewModelScope.launch {
             val ask = try {
-                val answer = container.tutor.askWhy(s.lesson, s.current, question)
+                val answer = container.tutor.askWhy(s.lesson, s.current, _state.value.input, question)
                 AskState(question = "", answer = answer)
             } catch (e: CancellationException) {
                 throw e
@@ -146,7 +166,7 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
     }
 
     /** play reads the text aloud. Playing the same audio again stops it. */
-    fun play(text: String, slow: Boolean = false) {
+    override fun play(text: String, slow: Boolean) {
         val key = audioKey(text, slow)
         if (_state.value.voiceBusy == key) {
             stopVoice()
@@ -170,7 +190,7 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
     }
 
     /** listen records the learner and puts the transcript in the answer box, where it can be fixed before checking. */
-    fun listen() {
+    override fun listen() {
         if (_state.value.listening) {
             stopVoice()
             return
@@ -196,9 +216,9 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
         }
     }
 
-    fun micDenied() = _state.update { it.copy(voiceNote = "Allow the microphone to speak your answers, or type them.") }
+    override fun micDenied() = _state.update { it.copy(voiceNote = "Allow the microphone to speak your answers, or type them.") }
 
-    fun stopVoice() {
+    override fun stopVoice() {
         voiceJob?.cancel()
         voiceJob = null
         _state.update { it.copy(voiceBusy = null, listening = false) }

@@ -51,17 +51,19 @@ class PracticeSessionTest {
     }
 
     @Test
-    fun missingDiacriticsAreAlmostAndCountAsAMistake() = runTest {
+    fun missingDiacriticsAreCloseEnoughAndEncouraged() = runTest {
         val ending = Exercise(ExerciseType.FILL_ENDING, "Dám si jednu kávu", answer = "kávu")
         val tutor = FakeTutor()
         val session = PracticeSession(Lesson("l", "t", "e", listOf(ending)), tutor)
 
         val feedback = session.submit("kavu")
 
-        assertEquals(Outcome.ALMOST, feedback.outcome)
-        assertFalse(feedback.isCorrect)
-        assertEquals(0, session.correct)
-        assertEquals(listOf(ending), session.mistakes)
+        assertEquals(Outcome.CLOSE, feedback.outcome)
+        assertTrue(feedback.isCorrect)
+        assertTrue(feedback.message.startsWith("Well done"))
+        assertTrue(feedback.message.contains("kávu"), "it shows the perfect spelling")
+        assertEquals(1, session.correct)
+        assertTrue(session.mistakes.isEmpty())
         assertEquals(0, tutor.judged, "a diacritics slip does not need the tutor")
     }
 
@@ -150,5 +152,18 @@ class PracticeSessionTest {
 
         assertTrue(feedback.isCorrect)
         assertEquals(1, tutor.judged)
+    }
+
+    @Test
+    fun anAcceptableButImperfectAnswerFromTheTutorIsCloseEnoughToo() = runTest {
+        val tutor = FakeTutor(Judgement(true, "Nice. Just add the final s.", perfect = false))
+        val session = PracticeSession(Lesson("l", "t", "e", listOf(typed)), tutor)
+
+        val feedback = session.submit("Jsem dom")
+
+        assertEquals(Outcome.CLOSE, feedback.outcome)
+        assertTrue(feedback.isCorrect)
+        assertEquals(1, session.correct)
+        assertTrue(session.mistakes.isEmpty())
     }
 }

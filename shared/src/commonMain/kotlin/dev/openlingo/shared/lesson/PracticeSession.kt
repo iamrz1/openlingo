@@ -7,10 +7,17 @@ import dev.openlingo.shared.domain.ExerciseType
 import dev.openlingo.shared.domain.Lesson
 import kotlinx.coroutines.CancellationException
 
-enum class Outcome { CORRECT, ALMOST, WRONG }
+enum class Outcome {
+    CORRECT,
+
+    /** The answer is right in substance but not perfect, e.g. a missing diacritic. It counts as correct. */
+    CLOSE,
+    WRONG,
+}
 
 data class Feedback(val outcome: Outcome, val message: String, val expected: String) {
-    val isCorrect: Boolean get() = outcome == Outcome.CORRECT
+    /** isCorrect is true for a close answer too: it is encouraged, not marked as a mistake. */
+    val isCorrect: Boolean get() = outcome != Outcome.WRONG
 }
 
 /**
@@ -36,7 +43,7 @@ class PracticeSession(val lesson: Lesson, private val tutor: Tutor) {
         val exercise = current ?: error("the lesson is finished")
 
         val result = when (AnswerChecker.check(exercise.answer, given)) {
-            Verdict.CORRECT -> Feedback(Outcome.CORRECT, "Correct. ${exercise.explanation}".trim(), exercise.answer)
+            Verdict.CORRECT -> Feedback(Outcome.CORRECT, exercise.explanation, exercise.answer)
             Verdict.DIACRITICS -> diacriticsFeedback(exercise)
             Verdict.WRONG -> judgeMismatch(exercise, given)
         }
@@ -54,11 +61,11 @@ class PracticeSession(val lesson: Lesson, private val tutor: Tutor) {
     // a recognizer cannot hear diacritics, so a spoken answer that matches without them is right
     private fun diacriticsFeedback(exercise: Exercise): Feedback =
         if (exercise.type == ExerciseType.SPEAK) {
-            Feedback(Outcome.CORRECT, "Correct. ${exercise.explanation}".trim(), exercise.answer)
+            Feedback(Outcome.CORRECT, exercise.explanation, exercise.answer)
         } else {
             Feedback(
-                Outcome.ALMOST,
-                "Almost. Watch the diacritics: ${exercise.answer}. ${exercise.explanation}".trim(),
+                Outcome.CLOSE,
+                "Well done. For a perfect answer write ${exercise.answer}, because diacritics can change a Czech word. ${exercise.explanation}".trim(),
                 exercise.answer,
             )
         }
@@ -70,7 +77,7 @@ class PracticeSession(val lesson: Lesson, private val tutor: Tutor) {
         return try {
             val judgement = tutor.judge(exercise, given)
             if (judgement.acceptable) {
-                Feedback(Outcome.CORRECT, judgement.explanation, exercise.answer)
+                Feedback(if (judgement.perfect) Outcome.CORRECT else Outcome.CLOSE, judgement.explanation, exercise.answer)
             } else {
                 wrong.copy(message = judgement.explanation.ifBlank { exercise.explanation })
             }

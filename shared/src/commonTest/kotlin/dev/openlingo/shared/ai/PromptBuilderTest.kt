@@ -24,4 +24,25 @@ class PromptBuilderTest {
         assertTrue(PromptBuilder.judgePrompt(spoken, "3").contains("transcribed from speech"))
         assertFalse(PromptBuilder.judgePrompt(typed, "3").contains("transcribed from speech"))
     }
+
+    @Test
+    fun judgeAsksForAKindVerdictThatAcceptsSmallSlips() {
+        val text = PromptBuilder.judgeSystemInstruction()
+
+        assertTrue(text.contains("\"perfect\""))
+        assertTrue(text.contains("missing diacritic"))
+        assertTrue(text.contains("encouraging"))
+    }
+
+    @Test
+    fun askWhyPromptHasBothAnswers() {
+        val exercise = Exercise(ExerciseType.FILL_ENDING, "Dám si jednu kávu", answer = "kávu")
+        val lesson = dev.openlingo.shared.domain.Lesson("l", "Jídlo", "Explanation.", listOf(exercise))
+
+        val prompt = PromptBuilder.askWhyPrompt(lesson, exercise, "káva", "Why?")
+
+        assertTrue(prompt.contains("Correct answer: kávu"))
+        assertTrue(prompt.contains("Learner's answer: káva"))
+        assertTrue(PromptBuilder.askWhySystemInstruction().contains("specific difference"))
+    }
 }
