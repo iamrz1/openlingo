@@ -79,4 +79,78 @@ class LessonParserTest {
         assertEquals("", lesson.examples[1].en)
         assertEquals(emptyList(), parseLesson(valid).examples)
     }
+
+    private val withWords = """
+        {
+          "id": "x", "title": "x", "explanation": "x",
+          "words": [
+            {"cs": "být", "en": "to be", "pos": "verb", "forms": ["je (is)"]},
+            {"cs": "doma", "en": "at home", "pos": "adverb"},
+            {"cs": "", "en": "no word"},
+            {"cs": "nic", "en": ""}
+          ],
+          "exercises": [
+            {"type": "TRANSLATE_TO_CZECH", "prompt": "She is at home.", "answer": "Ona je doma."}
+          ],
+          "extraWords": [
+            {"cs": "ona", "en": "she", "pos": "pronoun"},
+            {"cs": "být", "en": "to be", "forms": ["je (is)", "jsou (are)"]}
+          ]
+        }
+    """.trimIndent()
+
+    @Test
+    fun readsWordCardsAndMergesTheExtraOnesIntoThem() {
+        val lesson = parseLesson(withWords)
+
+        assertEquals(listOf("být", "doma", "ona"), lesson.words.map { it.cs }, "cards without a word or a meaning are dropped")
+        assertEquals(listOf("je (is)", "jsou (are)"), lesson.words.first { it.cs == "být" }.forms, "a repeated card adds its forms")
+    }
+
+    @Test
+    fun aLessonWhoseCardsCoverItsExercisesIsMarkedChecked() {
+        assertEquals(true, parseLesson(withWords).wordsChecked)
+    }
+
+    @Test
+    fun aLessonWithMissingWordsIsNotMarkedChecked() {
+        val lesson = parseLesson(withWords.replace("\"cs\": \"doma\"", "\"cs\": \"dům\""))
+
+        assertEquals(false, lesson.wordsChecked)
+    }
+
+    @Test
+    fun aLessonWithoutAnyCardsStillParses() {
+        val lesson = parseLesson(valid)
+
+        assertEquals(emptyList(), lesson.words)
+        assertEquals(false, lesson.wordsChecked)
+    }
+
+    @Test
+    fun aLessonCachedBeforeWordCardsDecodesWithNoCards() {
+        val old = """{"id":"a","title":"A","explanation":"E","exercises":[{"type":"SPEAK","prompt":"p","answer":"a"}]}"""
+
+        val lesson = kotlinx.serialization.json.Json.decodeFromString(dev.openlingo.shared.domain.Lesson.serializer(), old)
+
+        assertEquals(emptyList(), lesson.words)
+        assertEquals(false, lesson.wordsChecked)
+    }
+
+    @Test
+    fun readsTheReplyOfTheCallThatFillsInCards() {
+        val cards = parseWordCards("""```json
+            {"words": [{"cs": "káva", "en": "coffee", "gender": "f.", "plural": "kávy", "forms": ["kávu (accusative)"]}, {"cs": "x", "en": ""}]}
+        ```""")
+
+        assertEquals(listOf("káva"), cards.map { it.cs })
+        assertEquals("kávy", cards.single().plural)
+    }
+
+    @Test
+    fun rejectsACardReplyThatIsNotJson() {
+        val e = assertFailsWith<AiException> { parseWordCards("here are the cards") }
+
+        assertEquals(AiFailure.MalformedResponse, e.reason)
+    }
 }

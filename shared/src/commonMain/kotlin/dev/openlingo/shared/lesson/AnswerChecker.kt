@@ -36,5 +36,5 @@ object AnswerChecker {
             .filter { it.isNotEmpty() }
             .joinToString(" ")
 
-    private fun stripDiacritics(text: String): String = text.map { diacritics[it] ?: it }.joinToString("")
+    internal fun stripDiacritics(text: String): String = text.map { diacritics[it] ?: it }.joinToString("")
 }

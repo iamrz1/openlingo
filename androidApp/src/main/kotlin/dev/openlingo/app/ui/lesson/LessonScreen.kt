@@ -2,6 +2,7 @@ package dev.openlingo.app.ui.lesson
 
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -75,6 +76,8 @@ import dev.openlingo.shared.lesson.Outcome
 @Composable
 fun LessonScreen(viewModel: LessonViewModel, models: ModelController, onOpenSettings: () -> Unit, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // the system back button leaves the words and goes back to the grammar, not out of the lesson
+    BackHandler(enabled = state.stage == Stage.Words) { viewModel.closeWords() }
     LessonContent(
         state = state,
         actions = viewModel,
@@ -97,20 +100,23 @@ fun LessonContent(
     val c = OL.colors
 
     Column(Modifier.fillMaxSize().background(c.bg).statusBarsPadding().imePadding()) {
-        LessonTopBar(
-            onBack = {
-                actions.stopVoice()
-                onBack()
-            },
-            modelChip = modelChip,
-            closeStyle = state.stage == Stage.Practice,
-            progress = if (state.stage == Stage.Practice && state.total > 0) state.index.toFloat() / state.total else null,
-        )
+        if (state.stage != Stage.Words) {
+            LessonTopBar(
+                onBack = {
+                    actions.stopVoice()
+                    onBack()
+                },
+                modelChip = modelChip,
+                closeStyle = state.stage == Stage.Practice,
+                progress = if (state.stage == Stage.Practice && state.total > 0) state.index.toFloat() / state.total else null,
+            )
+        }
 
         when (state.stage) {
             Stage.Loading -> Scrolling { Loading() }
             Stage.Failed -> Scrolling { Failed(state.error.orEmpty(), { actions.load(forceRefresh = false) }, onOpenSettings) }
             Stage.Explain -> Explanation(state, actions)
+            Stage.Words -> WordsStep(state, actions, modelChip)
             Stage.Practice -> Practice(state, actions)
             Stage.Done -> Summary(state, onAgain = actions::retryLesson, onBack = onBack)
         }
@@ -118,7 +124,7 @@ fun LessonContent(
 }
 
 @Composable
-private fun LessonTopBar(onBack: () -> Unit, modelChip: @Composable () -> Unit, closeStyle: Boolean, progress: Float?) {
+internal fun LessonTopBar(onBack: () -> Unit, modelChip: @Composable () -> Unit, closeStyle: Boolean, progress: Float?) {
     val c = OL.colors
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -228,6 +234,22 @@ private fun Explanation(state: LessonUiState, actions: LessonActions) {
         }
 
         BottomBar {
+            when {
+                lesson.words.isNotEmpty() -> ChunkyButton(
+                    "Review Vocabulary",
+                    onClick = actions::openWords,
+                    kind = ButtonKind.Secondary,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                // the cards of an older lesson, or of one the AI left words out of, are on their way
+                state.wordsLoading -> ChunkyButton(
+                    "Preparing the vocabulary...",
+                    onClick = {},
+                    kind = ButtonKind.Secondary,
+                    enabled = false,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             ChunkyButton(
                 "Start ${lesson.exercises.size} exercises",
                 onClick = actions::startPractice,
@@ -244,7 +266,7 @@ private fun Explanation(state: LessonUiState, actions: LessonActions) {
 }
 
 @Composable
-private fun BottomBar(
+internal fun BottomBar(
     container: Color = OL.colors.card,
     border: Color = OL.colors.line,
     content: @Composable () -> Unit,
@@ -263,7 +285,7 @@ private fun BottomBar(
 }
 
 @Composable
-private fun ListenButtons(text: String, state: LessonUiState, onPlay: (String, Boolean) -> Unit) {
+internal fun ListenButtons(text: String, state: LessonUiState, onPlay: (String, Boolean) -> Unit) {
     val c = OL.colors
     val normalBusy = state.voiceBusy == LessonViewModel.audioKey(text, false)
     val slowBusy = state.voiceBusy == LessonViewModel.audioKey(text, true)
@@ -286,7 +308,7 @@ private fun ListenButtons(text: String, state: LessonUiState, onPlay: (String, B
 }
 
 @Composable
-private fun VoiceNote(note: String?) {
+internal fun VoiceNote(note: String?) {
     if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = OL.colors.muted)
 }
 

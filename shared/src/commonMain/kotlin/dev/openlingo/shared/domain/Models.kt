@@ -41,6 +41,26 @@ data class Lesson(
     val exercises: List<Exercise>,
     // lessons cached before voice support have no examples
     val examples: List<Example> = emptyList(),
+    /** words are the cards of the words the exercises use. Lessons cached before word cards have none. */
+    val words: List<WordCard> = emptyList(),
+    /** wordsChecked is true once the cards were checked against the exercises, so a check is not repeated on every open. */
+    val wordsChecked: Boolean = false,
+)
+
+/** WordCard teaches one word of a lesson. [forms] are the forms of it that the exercises use. */
+@Serializable
+data class WordCard(
+    /** cs is the dictionary form: nominative singular for a noun, the infinitive for a verb, or a short phrase. */
+    val cs: String,
+    val en: String,
+    val pos: String = "",
+    /** gender and plural are only set for nouns. */
+    val gender: String = "",
+    val plural: String = "",
+    /** forms hold the forms used in the exercises, each with its case or tense in brackets, e.g. "kávu (accusative)". */
+    val forms: List<String> = emptyList(),
+    val example: Example? = null,
+    val note: String = "",
 )
 
 /** Example is a Czech sentence with its translation. The lesson screen can read it aloud. */
