@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.0](https://github.com/iamrz1/openlingo/compare/v0.5.0...v0.6.0) (2026-12-15)
+
+
+### Features
+
+* **lesson:** add word cards and a flip-through before the exercises ([cbd6595](https://github.com/iamrz1/openlingo/commit/cbd6595bb79713757f82095ffe728a290aeabb3d))
+* **lesson:** add word cards and a flip-through before the exercises ([8f66563](https://github.com/iamrz1/openlingo/commit/8f665631aea42c40b5ed97a4f81271040c694ce2))
+* **progress:** add XP, a daily streak, best scores and a review of mistakes ([768bf04](https://github.com/iamrz1/openlingo/commit/768bf049af0b274dd6f492ac3439b2ca1187a7ec))
+* **progress:** add XP, a daily streak, best scores and a review of mistakes ([b15c428](https://github.com/iamrz1/openlingo/commit/b15c428d941cbdf104711008b6d3f134ff333e40))
+
 ## [0.5.0](https://github.com/iamrz1/openlingo/compare/v0.4.0...v0.5.0) (2026-12-14)
 
 
