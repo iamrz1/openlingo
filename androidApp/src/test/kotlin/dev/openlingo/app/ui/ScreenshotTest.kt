@@ -43,6 +43,8 @@ import dev.openlingo.shared.domain.Lesson
 import dev.openlingo.shared.domain.LessonRef
 import dev.openlingo.shared.domain.WordCard
 import dev.openlingo.app.ui.lesson.WordsStep
+import dev.openlingo.shared.lesson.AnswerHistory
+import dev.openlingo.shared.lesson.AnsweredExercise
 import dev.openlingo.shared.lesson.Feedback
 import dev.openlingo.shared.lesson.Outcome
 import dev.openlingo.shared.progress.buildPath
@@ -65,6 +67,8 @@ class ScreenshotTest {
         override fun onInputChange(value: String) = Unit
         override fun check() = Unit
         override fun next() = Unit
+        override fun goBack() = Unit
+        override fun goForward() = Unit
         override fun retryLesson() = Unit
         override fun onQuestionChange(value: String) = Unit
         override fun askWhy() = Unit
@@ -211,6 +215,24 @@ class ScreenshotTest {
             copy(input = "Dám si kávu.", feedback = Feedback(Outcome.CORRECT, translate.explanation, translate.answer))
         },
     )
+
+    @Test
+    fun lookingBackAtAnAnswer() = lessonScreen(
+        lessonState(Stage.Practice, translate) {
+            copy(
+                history = AnswerHistory(
+                    answered = listOf(
+                        AnsweredExercise(choice, "káva", Feedback(Outcome.WRONG, choice.explanation, choice.answer)),
+                        AnsweredExercise(translate, "Dám si kávu.", Feedback(Outcome.CORRECT, translate.explanation, translate.answer)),
+                    ),
+                    viewing = 0,
+                ),
+            )
+        },
+    )
+
+    @Test
+    fun firstExerciseHasAWayBackToTheGrammar() = lessonScreen(lessonState(Stage.Practice, choice) { copy(index = 0, input = "káva") })
 
     @Test
     fun speakListening() = lessonScreen(lessonState(Stage.Practice, speak) { copy(listening = true, input = "jsem doma") })

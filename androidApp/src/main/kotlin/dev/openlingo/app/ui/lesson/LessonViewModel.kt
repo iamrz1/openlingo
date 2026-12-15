@@ -7,6 +7,8 @@ import dev.openlingo.shared.ai.AiException
 import dev.openlingo.shared.domain.Exercise
 import dev.openlingo.shared.domain.Lesson
 import dev.openlingo.shared.domain.LessonRef
+import dev.openlingo.shared.lesson.AnswerHistory
+import dev.openlingo.shared.lesson.AnsweredExercise
 import dev.openlingo.shared.lesson.Feedback
 import dev.openlingo.shared.lesson.PracticeSession
 import dev.openlingo.shared.progress.ReviewItem
@@ -60,7 +62,33 @@ data class LessonUiState(
     val reward: SessionReward? = null,
     /** wordsLoading is true while the word cards of the lesson are being completed in the background. */
     val wordsLoading: Boolean = false,
-)
+    /** history is the exercises the learner has moved past, which can be looked at again but not changed. */
+    val history: AnswerHistory = AnswerHistory(),
+) {
+    /** isLookingBack is true while an exercise that was already answered is on screen. */
+    val isLookingBack: Boolean get() = history.viewed != null
+
+    /**
+     * canGoBack is true when Back has somewhere to go: an earlier answer, or the grammar page from the first exercise.
+     * A review has no grammar page. It waits while an answer is being checked, so the check cannot be lost.
+     */
+    val canGoBack: Boolean get() = stage == Stage.Practice && !checking && (history.canStepBack || !isReview)
+
+    /** backLabel names where Back goes. */
+    val backLabel: String get() = if (history.canStepBack) "Back" else "Grammar"
+
+    /** shown is the state the exercise screen draws: the exercise on screen with the answer and feedback that go with it. */
+    fun shown(): LessonUiState {
+        val viewed = history.viewed ?: return this
+        return copy(
+            exercise = viewed.exercise,
+            index = history.viewing ?: index,
+            input = viewed.given,
+            feedback = viewed.feedback,
+            checking = false,
+        )
+    }
+}
 
 /** LessonActions is what the lesson screens can ask for. The ViewModel does the work, and tests can pass a fake. */
 interface LessonActions {
@@ -71,6 +99,12 @@ interface LessonActions {
     fun onInputChange(value: String)
     fun check()
     fun next()
+
+    /** goBack shows the previous exercise, and from the first one the grammar page. */
+    fun goBack()
+
+    /** goForward is Next while looking back: it shows the next answered exercise, and then the live one. */
+    fun goForward()
     fun retryLesson()
     fun onQuestionChange(value: String)
     fun askWhy()
@@ -183,16 +217,23 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
         _state.update { it.copy(stage = Stage.Explain) }
     }
 
+    // coming back from the grammar page picks up where the learner was, with their typed answer and feedback
     override fun startPractice() {
-        publish(Stage.Practice)
+        if (_state.value.exercise != null) {
+            stopVoice()
+            _state.update { it.copy(stage = Stage.Practice) }
+        } else {
+            publish(Stage.Practice)
+        }
     }
 
-    override fun onInputChange(value: String) = _state.update { it.copy(input = value) }
+    // the answer box belongs to the live exercise, so a typed letter never lands on one that is being looked at
+    override fun onInputChange(value: String) = _state.update { if (it.isLookingBack) it else it.copy(input = value) }
 
     override fun check() {
         val s = session ?: return
         val given = _state.value.input.trim()
-        if (given.isEmpty() || _state.value.checking || _state.value.feedback != null) return
+        if (given.isEmpty() || _state.value.checking || _state.value.feedback != null || _state.value.isLookingBack) return
         _state.update { it.copy(checking = true) }
         viewModelScope.launch {
             val feedback = s.submit(given)
@@ -205,9 +246,31 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
 
     override fun next() {
         val s = session ?: return
+        val now = _state.value
+        val feedback = now.feedback ?: return
+        val exercise = now.exercise ?: return
+        val history = now.history.record(AnsweredExercise(exercise, now.input.trim(), feedback))
         s.next()
         if (s.finished) finish(s)
+        _state.update { it.copy(history = history) }
         publish(if (s.finished) Stage.Done else Stage.Practice)
+    }
+
+    override fun goBack() {
+        val now = _state.value
+        if (!now.canGoBack) return
+        stopVoice()
+        if (now.history.canStepBack) {
+            _state.update { it.copy(history = it.history.stepBack(), ask = AskState(), voiceNote = null) }
+        } else {
+            // the live exercise comes back with the learner's answer when they start again from the grammar page
+            _state.update { it.copy(stage = Stage.Explain, history = it.history.showLive(), ask = AskState(), voiceNote = null) }
+        }
+    }
+
+    override fun goForward() {
+        stopVoice()
+        _state.update { it.copy(history = it.history.stepForward(), ask = AskState(), voiceNote = null) }
     }
 
     // finishing the exercises completes a lesson, pays XP, and queues the wrong answers for review
@@ -238,6 +301,7 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
     override fun retryLesson() {
         val s = session ?: return
         session = PracticeSession(s.lesson, container.tutor)
+        _state.update { it.copy(history = AnswerHistory()) }
         publish(Stage.Practice)
     }
 
@@ -250,7 +314,9 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
         _state.update { it.copy(ask = it.ask.copy(asking = true, answer = null, error = null)) }
         viewModelScope.launch {
             val ask = try {
-                val answer = container.tutor.askWhy(s.lesson, s.current, _state.value.input, question)
+                // while looking back the question is about the exercise on screen, not the live one
+                val viewed = _state.value.history.viewed
+                val answer = container.tutor.askWhy(s.lesson, viewed?.exercise ?: s.current, viewed?.given ?: _state.value.input, question)
                 AskState(question = "", answer = answer)
             } catch (e: CancellationException) {
                 throw e
