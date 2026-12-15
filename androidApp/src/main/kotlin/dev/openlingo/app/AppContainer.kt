@@ -9,6 +9,7 @@ import dev.openlingo.app.storage.PrefsProgressStore
 import dev.openlingo.app.storage.PrefsReviewStore
 import dev.openlingo.app.storage.PrefsStatsStore
 import dev.openlingo.app.storage.PrefsSettingsStore
+import dev.openlingo.app.sound.SoundPoolOutput
 import dev.openlingo.shared.ai.AiProviders
 import dev.openlingo.shared.ai.AiSession
 import dev.openlingo.shared.ai.AiTutor
@@ -21,6 +22,7 @@ import dev.openlingo.shared.progress.LearningTracker
 import dev.openlingo.shared.progress.ProgressStore
 import dev.openlingo.shared.progress.ReviewQueue
 import dev.openlingo.shared.progress.Today
+import dev.openlingo.shared.sound.SoundEffects
 import dev.openlingo.shared.storage.ApiKeyStore
 import dev.openlingo.shared.storage.SettingsStore
 import dev.openlingo.app.voice.AndroidSpeechRecognizer
@@ -98,8 +100,15 @@ class AppContainer(context: Context) {
 
     val models = ModelController(catalog, appScope, speechSynthesizer)
 
+    private val soundOutput = SoundPoolOutput(appContext)
+
+    /** sounds plays the short sounds of the exercises, if the learner has them on. */
+    val sounds = SoundEffects(soundOutput, settingsStore)
+
     init {
         appScope.launch { catalog.restore() }
+        appScope.launch { sounds.restore() }
+        appScope.launch { soundOutput.prepare() }
         appScope.launch { refreshDueReviews() }
     }
 

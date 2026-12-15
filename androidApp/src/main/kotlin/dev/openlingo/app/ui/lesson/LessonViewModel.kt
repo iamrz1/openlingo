@@ -11,6 +11,7 @@ import dev.openlingo.shared.lesson.Feedback
 import dev.openlingo.shared.lesson.PracticeSession
 import dev.openlingo.shared.progress.ReviewItem
 import dev.openlingo.shared.progress.SessionReward
+import dev.openlingo.shared.sound.SoundCues
 import dev.openlingo.shared.voice.SpeechException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -191,6 +192,9 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
         _state.update { it.copy(checking = true) }
         viewModelScope.launch {
             val feedback = s.submit(given)
+            // a sound must not play over the voice, so anything being said or heard stops first
+            stopVoice()
+            container.sounds.play(SoundCues.forAnswer(feedback.outcome))
             _state.update { it.copy(checking = false, feedback = feedback, correct = s.correct, mistakes = s.mistakes) }
         }
     }
@@ -198,7 +202,10 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
     override fun next() {
         val s = session ?: return
         s.next()
-        if (s.finished) finish(s)
+        if (s.finished) {
+            container.sounds.play(SoundCues.forSummary(s.correct, s.total))
+            finish(s)
+        }
         publish(if (s.finished) Stage.Done else Stage.Practice)
     }
 

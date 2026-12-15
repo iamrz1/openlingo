@@ -29,6 +29,7 @@ data class SettingsUiState(
     val hasKey: Boolean = false,
     val keyInput: String = "",
     val status: KeyStatus = KeyStatus.Idle,
+    val soundEffects: Boolean = true,
 )
 
 class SettingsViewModel(private val container: AppContainer) : ViewModel() {
@@ -37,6 +38,14 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
     init {
         viewModelScope.launch { load() }
+        // the saved switch may be read after this screen opens, so the screen follows it
+        viewModelScope.launch {
+            container.sounds.enabled.collect { on -> _state.update { it.copy(soundEffects = on) } }
+        }
+    }
+
+    fun onSoundEffects(on: Boolean) {
+        viewModelScope.launch { container.sounds.setEnabled(on) }
     }
 
     fun onKeyChange(value: String) = _state.update { it.copy(keyInput = value.trim(), status = KeyStatus.Idle) }
@@ -85,6 +94,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             providerName = provider.name,
             keyHelp = provider.keyHelp,
             hasKey = container.apiKeyStore.get(provider.id) != null,
+            soundEffects = container.sounds.enabled.value,
         )
     }
 }

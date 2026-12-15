@@ -26,6 +26,8 @@ Voice: the example sentences and correct answers can be played, at normal or slo
 
 The AI voice model is picked from the live model list, on the Voice tab of the model picker. The same tab lists the voices of the service, each with a button that says a Czech sentence in it, so you can choose the one you like. Clips are saved per voice. Clips are cached on the phone. If the AI voice is not available (no key, no connection, quota used up), the phone's own Czech voice is used, which needs a Czech voice installed in the phone's text-to-speech settings.
 
+Sound effects: a short sound plays when the feedback appears (one each for right, close enough and wrong) and a fanfare plays when a lesson ends, a bigger one when every answer was right. The sounds are made in code from a list of notes, so there are no audio files. Tapping an answer is silent. Speech stops before a sound plays. They follow the media volume, and the switch is in Settings. See [docs/SOUND_DESIGN.md](docs/SOUND_DESIGN.md).
+
 | Phase | Scope |
 |---|---|
 | 0 | Scaffold |
@@ -37,7 +39,7 @@ The AI voice model is picked from the live model list, on the Voice tab of the m
 
 ## Layout
 
-- `shared/`: Kotlin Multiplatform module (Android target for now). Models, curriculum loading, the AI provider interface and the Gemini provider, the live model catalog, prompts, lesson parsing, and the voice and storage interfaces.
+- `shared/`: Kotlin Multiplatform module (Android target for now). Models, curriculum loading, the AI provider interface and the Gemini provider, the live model catalog, prompts, lesson parsing, the sound effects, and the voice and storage interfaces.
 - `androidApp/`: Compose UI, storage implementations and `assets/curriculum.json`.
 
 ## Build and run

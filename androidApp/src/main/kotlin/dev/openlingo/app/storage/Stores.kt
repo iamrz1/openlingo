@@ -79,8 +79,16 @@ class PrefsSettingsStore(context: Context) : SettingsStore {
         prefs.edit().putString("voice_$providerId", voice).apply()
     }
 
+    override suspend fun soundEffectsEnabled(): Boolean =
+        withContext(Dispatchers.IO) { prefs.getBoolean(SOUND_EFFECTS, true) }
+
+    override suspend fun setSoundEffectsEnabled(on: Boolean) = withContext(Dispatchers.IO) {
+        prefs.edit().putBoolean(SOUND_EFFECTS, on).apply()
+    }
+
     private companion object {
         const val PROVIDER = "selected_provider"
+        const val SOUND_EFFECTS = "sound_effects"
     }
 }
 

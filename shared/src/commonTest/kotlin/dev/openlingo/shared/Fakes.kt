@@ -51,6 +51,10 @@ class FakeSettings(model: String? = "test-model", speechModel: String? = "test-v
     override suspend fun setSelectedSpeechModel(providerId: String, modelId: String) { speechModels[providerId] = modelId }
     override suspend fun selectedVoice(providerId: String) = voices[providerId]
     override suspend fun setSelectedVoice(providerId: String, voice: String) { voices[providerId] = voice }
+
+    var soundEffects = true
+    override suspend fun soundEffectsEnabled() = soundEffects
+    override suspend fun setSoundEffectsEnabled(on: Boolean) { soundEffects = on }
 }
 
 class FakeAudioCache : AudioCache {
