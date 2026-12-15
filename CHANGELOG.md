@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.7.0](https://github.com/iamrz1/openlingo/compare/v0.6.0...v0.7.0) (2026-12-15)
+
+
+### Features
+
+* **sound:** add pitch steps, a unit fanfare and a streak sound ([0f0349b](https://github.com/iamrz1/openlingo/commit/0f0349b73a1f55943c023016038f52a9ff21e023))
+* **sound:** add pitch steps, a unit fanfare and a streak sound ([82171aa](https://github.com/iamrz1/openlingo/commit/82171aa81574d803c5a1fbb458750f58ef009f3d))
+* **sound:** play sounds for answers and finished lessons ([8ecdae9](https://github.com/iamrz1/openlingo/commit/8ecdae95520cbec243cdeab9377bcc40e237bdb3))
+* **sound:** play sounds for answers and finished lessons ([4160bf8](https://github.com/iamrz1/openlingo/commit/4160bf8d3f2cf1e09c8e811378993be23f10f500))
+
 ## [0.6.0](https://github.com/iamrz1/openlingo/compare/v0.5.0...v0.6.0) (2026-12-15)
 
 
