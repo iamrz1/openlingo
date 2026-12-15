@@ -3,8 +3,8 @@ package dev.openlingo.shared.progress
 import dev.openlingo.shared.lesson.ExerciseResult
 import dev.openlingo.shared.lesson.Outcome
 
-/** SessionReward is what a finished lesson or review earned. */
-data class SessionReward(val xp: Int, val streak: Int)
+/** SessionReward is what a finished lesson or review earned. [streakExtended] is true for the first practice of a day. */
+data class SessionReward(val xp: Int, val streak: Int, val streakExtended: Boolean = false)
 
 /** ProgressSnapshot is what the home screen shows. */
 data class ProgressSnapshot(
@@ -38,7 +38,7 @@ class LearningTracker(
             bestScores = before.bestScores + (lessonId to maxOf(percent, before.bestScores[lessonId] ?: 0)),
         )
         stats.save(after)
-        return SessionReward(right * XP_PER_RIGHT_ANSWER, currentStreak(after.activeDays, day))
+        return SessionReward(right * XP_PER_RIGHT_ANSWER, currentStreak(after.activeDays, day), streakExtended = day !in before.activeDays)
     }
 
     /** finishReview moves the reviewed items between boxes and pays XP. [items] and [results] are in the same order. */
@@ -51,7 +51,7 @@ class LearningTracker(
         val before = stats.load()
         val after = before.copy(xp = before.xp + right * XP_PER_RIGHT_ANSWER, activeDays = before.activeDays + day)
         stats.save(after)
-        return SessionReward(right * XP_PER_RIGHT_ANSWER, currentStreak(after.activeDays, day))
+        return SessionReward(right * XP_PER_RIGHT_ANSWER, currentStreak(after.activeDays, day), streakExtended = day !in before.activeDays)
     }
 
     suspend fun snapshot(): ProgressSnapshot {

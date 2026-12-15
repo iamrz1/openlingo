@@ -16,6 +16,12 @@ enum class SoundEffect {
 
     /** PERFECT plays instead of [COMPLETE] when every answer was right. */
     PERFECT,
+
+    /** UNIT plays instead of [COMPLETE] or [PERFECT] when the lesson finished the last open lesson of a unit. */
+    UNIT,
+
+    /** STREAK plays after the fanfare, on the first practice of a day. */
+    STREAK,
 }
 
 enum class Shape { SINE, TRIANGLE }
@@ -65,6 +71,9 @@ object SoundDesign {
     /** MAX_PEAK is the loudest a sound may get, as a share of full scale. */
     const val MAX_PEAK = 0.8
 
+    /** lengthMs is how long a sound lasts, fade-out included. */
+    fun lengthMs(effect: SoundEffect): Int = tones(effect).maxOf { it.endMs }
+
     fun tones(effect: SoundEffect): List<Tone> = when (effect) {
         // C5 E5 G5, a rising major arpeggio
         SoundEffect.CORRECT -> listOf(
@@ -88,6 +97,22 @@ object SoundDesign {
             Tone(620, Pitch.E6, 90, 0.15, Shape.SINE, releaseMs = 300),
             Tone(700, Pitch.G6, 90, 0.13, Shape.SINE, releaseMs = 300),
             Tone(790, Pitch.C7, 120, 0.11, Shape.SINE, releaseMs = 350),
+        )
+        // a longer rise to the top of the scale, then a wide five-note chord
+        SoundEffect.UNIT -> listOf(
+            Tone(0, Pitch.C5, 150, 0.28, Shape.TRIANGLE),
+            Tone(80, Pitch.G5, 150, 0.28, Shape.TRIANGLE),
+            Tone(160, Pitch.C6, 150, 0.28, Shape.TRIANGLE),
+            Tone(240, Pitch.E6, 150, 0.28, Shape.TRIANGLE),
+            Tone(320, Pitch.G6, 200, 0.26, Shape.TRIANGLE),
+        ) + listOf(Pitch.C5, Pitch.E5, Pitch.G5, Pitch.C6, Pitch.E6).map {
+            Tone(440, it, 800, 0.08, Shape.SINE, releaseMs = 450)
+        }
+        // a sweep up, then two bright notes, like a flame catching
+        SoundEffect.STREAK -> listOf(
+            Tone(0, 400.0, 260, 0.22, Shape.SINE, releaseMs = 60, glideToHz = 1300.0),
+            Tone(300, Pitch.G6, 80, 0.20, Shape.SINE, releaseMs = 300),
+            Tone(380, Pitch.C7, 140, 0.17, Shape.SINE, releaseMs = 300),
         )
     }
 

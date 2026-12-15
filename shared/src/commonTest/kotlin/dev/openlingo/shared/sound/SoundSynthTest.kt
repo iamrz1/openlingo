@@ -63,6 +63,32 @@ class SoundSynthTest {
     }
 
     @Test
+    fun theUnitFanfareIsTheLongestAndStillUnderTwoSeconds() {
+        val unit = lengthMs(SoundSynth.render(SoundEffect.UNIT))
+        assertTrue(unit > lengthMs(SoundSynth.render(SoundEffect.PERFECT)) && unit <= 1750, "the unit sound is $unit ms")
+    }
+
+    @Test
+    fun theStreakSoundSweepsUpAndIsShort() {
+        val streak = SoundSynth.render(SoundEffect.STREAK)
+        assertTrue(lengthMs(streak) <= 900)
+        assertTrue(pitchAt(streak, 200, 260) > pitchAt(streak, 0, 100) + 300, "the sweep rises")
+    }
+
+    @Test
+    fun theUnitFanfareStartsOnTheSameNoteAsTheLessonFanfare() {
+        assertNear(Pitch.C5, pitchAt(SoundSynth.render(SoundEffect.UNIT), 10, 70), 25.0)
+    }
+
+    @Test
+    fun lengthMsMatchesTheRenderedClip() {
+        for (effect in all) {
+            val rendered = lengthMs(SoundSynth.render(effect))
+            assertTrue(abs(rendered - SoundDesign.lengthMs(effect)) < 1.0, "$effect is $rendered ms")
+        }
+    }
+
+    @Test
     fun aPerfectLessonRingsLongerThanAFinishedOne() {
         assertTrue(lengthMs(SoundSynth.render(SoundEffect.PERFECT)) > lengthMs(SoundSynth.render(SoundEffect.COMPLETE)))
     }
@@ -107,9 +133,9 @@ class SoundSynthTest {
     }
 
     @Test
-    fun allTheSoundsTogetherStayUnderAQuarterMegabyte() {
+    fun allTheSoundsTogetherStayUnderAThirdOfAMegabyte() {
         val bytes = all.sumOf { Wav.encode(SoundSynth.render(it)).size }
-        assertTrue(bytes < 250_000, "the sounds take $bytes bytes")
+        assertTrue(bytes < 350_000, "the sounds take $bytes bytes")
     }
 
     @Test

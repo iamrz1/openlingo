@@ -180,4 +180,31 @@ class PracticeSessionTest {
             session.results,
         )
     }
+
+    @Test
+    fun countsPerfectAnswersInARowAndStartsAgainAfterAMissOrACloseOne() = runTest {
+        val ending = Exercise(ExerciseType.FILL_ENDING, "Dám si jednu kávu", answer = "kávu")
+        val exercises = listOf(choice, choice, choice, ending, choice, choice)
+        val session = PracticeSession(Lesson("l", "t", "e", exercises), FakeTutor())
+        val runs = mutableListOf<Int>()
+
+        for (given in listOf("je", "je", "jsem", "kavu", "je", "je")) {
+            session.submit(given)
+            runs += session.perfectRun
+            session.next()
+        }
+
+        // right, right, wrong, close, right, right
+        assertEquals(listOf(1, 2, 0, 0, 1, 2), runs)
+    }
+
+    @Test
+    fun submittingTheSameExerciseAgainDoesNotGrowTheRun() = runTest {
+        val session = PracticeSession(lesson, FakeTutor())
+
+        session.submit("je")
+        session.submit("je")
+
+        assertEquals(1, session.perfectRun)
+    }
 }

@@ -5,6 +5,7 @@ import dev.openlingo.shared.domain.Curriculum
 import dev.openlingo.shared.domain.LessonRef
 import dev.openlingo.shared.progress.NodeState
 import dev.openlingo.shared.progress.buildPath
+import dev.openlingo.shared.progress.completesUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -58,5 +59,32 @@ class ProgressTest {
 
         assertTrue(path[0].complete)
         assertFalse(path[1].complete)
+    }
+
+    @Test
+    fun theLastOpenLessonOfAUnitCompletesIt() {
+        assertTrue(completesUnit(curriculum, completedBefore = setOf("a"), lessonId = "b"))
+    }
+
+    @Test
+    fun aLessonThatLeavesAnotherOpenDoesNotCompleteTheUnit() {
+        assertFalse(completesUnit(curriculum, completedBefore = emptySet(), lessonId = "a"))
+    }
+
+    @Test
+    fun jumpingAheadStillCompletesTheUnitWhenTheLastLessonIsDoneInAnyOrder() {
+        // b first, then a: the second one finishes the unit
+        assertFalse(completesUnit(curriculum, completedBefore = emptySet(), lessonId = "b"))
+        assertTrue(completesUnit(curriculum, completedBefore = setOf("b"), lessonId = "a"))
+    }
+
+    @Test
+    fun doingAFinishedUnitAgainIsNotACompletion() {
+        assertFalse(completesUnit(curriculum, completedBefore = setOf("a", "b"), lessonId = "b"))
+    }
+
+    @Test
+    fun aLessonThatIsNotInTheCurriculumCompletesNothing() {
+        assertFalse(completesUnit(curriculum, completedBefore = setOf("a", "b"), lessonId = "review"))
     }
 }

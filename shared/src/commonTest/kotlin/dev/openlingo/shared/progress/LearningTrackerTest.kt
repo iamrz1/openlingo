@@ -11,6 +11,7 @@ import dev.openlingo.shared.lesson.Outcome
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class LearningTrackerTest {
@@ -29,7 +30,7 @@ class LearningTrackerTest {
     fun finishingALessonMarksItDonePaysXpAndStartsAStreak() = runTest {
         val reward = tracker.finishLesson("l1", results(Outcome.CORRECT, Outcome.CORRECT, Outcome.WRONG))
 
-        assertEquals(SessionReward(xp = 20, streak = 1), reward)
+        assertEquals(SessionReward(xp = 20, streak = 1, streakExtended = true), reward)
         assertEquals(setOf("l1"), progress.done)
         assertEquals(20, stats.stats.xp)
         assertEquals(setOf(20_000L), stats.stats.activeDays)
@@ -107,5 +108,32 @@ class LearningTrackerTest {
         assertEquals(1, snapshot.streak, "yesterday's streak is alive today")
         assertEquals(ReviewCounts(due = 1, waiting = 0), snapshot.reviews)
         assertEquals(mapOf("l1" to 50), snapshot.bestScores)
+    }
+
+    @Test
+    fun theFirstPracticeOfADayExtendsTheStreakAndTheSecondDoesNot() = runTest {
+        assertTrue(tracker.finishLesson("l1", results(Outcome.CORRECT)).streakExtended)
+        assertFalse(tracker.finishLesson("l2", results(Outcome.CORRECT)).streakExtended)
+
+        today.day += 1
+        val next = tracker.finishLesson("l3", results(Outcome.CORRECT))
+
+        assertTrue(next.streakExtended)
+        assertEquals(2, next.streak)
+    }
+
+    @Test
+    fun aReviewCountsAsPracticeForTheStreakSound() = runTest {
+        queue.addMistakes("l1", listOf(exercise(0)), today.day)
+        today.day += 1
+
+        val reward = tracker.finishReview(queue.due(today.day), results(Outcome.CORRECT))
+
+        assertTrue(reward.streakExtended)
+    }
+
+    @Test
+    fun aDayWithOnlyWrongAnswersStillExtendsTheStreak() = runTest {
+        assertTrue(tracker.finishLesson("l1", results(Outcome.WRONG)).streakExtended)
     }
 }

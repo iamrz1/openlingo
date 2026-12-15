@@ -49,3 +49,13 @@ fun buildPath(curriculum: Curriculum, completed: Set<String>): List<PathUnit> {
         )
     }
 }
+
+/**
+ * completesUnit tells whether finishing [lessonId] makes its unit complete for the first time: every other lesson of the
+ * unit is done already and this one was not. Finishing a lesson again, or one that leaves a lesson open, does not.
+ */
+fun completesUnit(curriculum: Curriculum, completedBefore: Set<String>, lessonId: String): Boolean {
+    if (lessonId in completedBefore) return false
+    val unit = curriculum.units.firstOrNull { u -> u.lessons.any { it.id == lessonId } } ?: return false
+    return unit.lessons.all { it.id == lessonId || it.id in completedBefore }
+}
