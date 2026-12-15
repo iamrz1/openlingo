@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,6 +21,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,6 +60,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, models: ModelController) {
         onSaveKey = viewModel::saveKey,
         onRemoveKey = viewModel::removeKey,
         onSelectProvider = viewModel::selectProvider,
+        onSoundEffects = viewModel::onSoundEffects,
     )
 }
 
@@ -69,6 +73,7 @@ fun SettingsContent(
     onSaveKey: () -> Unit,
     onRemoveKey: () -> Unit,
     onSelectProvider: (String) -> Unit,
+    onSoundEffects: (Boolean) -> Unit,
 ) {
     val clipboard = LocalClipboardManager.current
     val c = OL.colors
@@ -166,7 +171,44 @@ fun SettingsContent(
                     Text("Tap the icon to pick the text model, the voice model and the voice. The same icon is on every screen that uses AI.", style = MaterialTheme.typography.bodySmall, color = c.muted, modifier = Modifier.weight(1f))
                 }
             }
+
+            SoundRow(on = state.soundEffects, onChange = onSoundEffects)
         }
+    }
+}
+
+/** SoundRow is the switch for the short sounds that answer an exercise. The whole row is the target, as the label is. */
+@Composable
+private fun SoundRow(on: Boolean, onChange: (Boolean) -> Unit) {
+    val c = OL.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .toggleable(value = on, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Sound effects", style = MaterialTheme.typography.titleMedium, color = c.ink)
+            Text(
+                "A short sound when an answer is right, close or wrong, and at the end of a lesson. They follow the media volume.",
+                style = MaterialTheme.typography.bodySmall,
+                color = c.muted,
+            )
+        }
+        Switch(
+            checked = on,
+            onCheckedChange = null,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = c.green,
+                checkedThumbColor = c.card,
+                uncheckedTrackColor = c.line,
+                uncheckedThumbColor = c.card,
+                uncheckedBorderColor = c.line,
+            ),
+        )
     }
 }
 

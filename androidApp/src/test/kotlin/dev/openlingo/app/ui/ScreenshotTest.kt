@@ -271,7 +271,7 @@ class ScreenshotTest {
             ),
             status = KeyStatus.Idle,
         )
-        show { SettingsContent(state, modelChip = { Chip() }, onKeyChange = {}, onSaveKey = {}, onRemoveKey = {}, onSelectProvider = {}) }
+        show { SettingsContent(state, modelChip = { Chip() }, onKeyChange = {}, onSaveKey = {}, onRemoveKey = {}, onSelectProvider = {}, onSoundEffects = {}) }
     }
 
     @Test

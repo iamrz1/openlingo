@@ -45,4 +45,8 @@ interface SettingsStore {
     /** selectedVoice returns the voice the learner chose for a provider, or null if they have not. */
     suspend fun selectedVoice(providerId: String): String?
     suspend fun setSelectedVoice(providerId: String, voice: String)
+
+    /** soundEffectsEnabled tells whether the sounds of the exercises are on. They are on until the learner turns them off. */
+    suspend fun soundEffectsEnabled(): Boolean
+    suspend fun setSoundEffectsEnabled(on: Boolean)
 }
