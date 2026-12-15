@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class Stage { Loading, Failed, Explain, Practice, Done }
+enum class Stage { Loading, Failed, Explain, Words, Practice, Done }
 
 /** AskState is the "Ask why" box under the feedback. */
 data class AskState(
@@ -53,12 +53,16 @@ data class LessonUiState(
     val isReview: Boolean = false,
     /** reward is what the finished session earned. It is null until the result has been saved. */
     val reward: SessionReward? = null,
+    /** wordsLoading is true while the word cards of the lesson are being completed in the background. */
+    val wordsLoading: Boolean = false,
 )
 
 /** LessonActions is what the lesson screens can ask for. The ViewModel does the work, and tests can pass a fake. */
 interface LessonActions {
     fun load(forceRefresh: Boolean)
     fun startPractice()
+    fun openWords()
+    fun closeWords()
     fun onInputChange(value: String)
     fun check()
     fun next()
@@ -80,6 +84,7 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
     // the items of a review session, in the same order as its exercises
     private var reviewItems: List<ReviewItem> = emptyList()
     private var loadJob: Job? = null
+    private var wordsJob: Job? = null
     private var voiceJob: Job? = null
 
     // counts voice actions, so a cancelled one that finishes late cannot reset the state of the next one
@@ -92,6 +97,7 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
 
     override fun load(forceRefresh: Boolean) {
         loadJob?.cancel()
+        wordsJob?.cancel()
         stopVoice()
         _state.value = LessonUiState(
             stage = Stage.Loading,
@@ -120,6 +126,7 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
                     total = lesson.exercises.size,
                     micAvailable = _state.value.micAvailable,
                 )
+                completeWords(lesson)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: AiException) {
@@ -142,6 +149,33 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
         session = PracticeSession(lesson, container.tutor)
         _state.update { it.copy(ref = LessonRef(REVIEW_LESSON_ID, "Review"), lesson = lesson, total = items.size) }
         publish(Stage.Practice)
+    }
+
+    // most lessons come with all their cards, and the others get the missing ones while the learner reads the grammar
+    private fun completeWords(lesson: Lesson) {
+        if (lesson.wordsChecked) return
+        _state.update { it.copy(wordsLoading = true) }
+        wordsJob = viewModelScope.launch {
+            val completed = try {
+                container.lessonRepository.completeWords(lesson)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: AiException) {
+                // the lesson stays unchecked, so the next time it is opened the call is tried again
+                lesson
+            }
+            _state.update { if (it.lesson?.id == lesson.id) it.copy(lesson = completed, wordsLoading = false) else it }
+        }
+    }
+
+    override fun openWords() {
+        stopVoice()
+        _state.update { it.copy(stage = Stage.Words) }
+    }
+
+    override fun closeWords() {
+        stopVoice()
+        _state.update { it.copy(stage = Stage.Explain) }
     }
 
     override fun startPractice() {

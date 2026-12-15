@@ -6,15 +6,33 @@ import dev.openlingo.shared.domain.Lesson
 import dev.openlingo.shared.domain.LessonRef
 
 object PromptBuilder {
+    // The shape of a word card, shared by the lesson prompt and the prompt that fills in missing cards.
+    private val wordCardShape = """
+        {
+          "cs": "<dictionary form: nominative singular for a noun, the infinitive for a verb, or a short phrase such as dát si>",
+          "en": "<English meaning>",
+          "pos": "<noun | verb | adjective | adverb | pronoun | numeral | preposition | phrase | other>",
+          "gender": "<nouns only: m. animate | m. inanimate | f. | n.>",
+          "plural": "<nouns only: the nominative plural>",
+          "forms": ["<the forms of the word used in the exercises, with the case or tense in brackets, e.g. kávu (accusative)>"],
+          "example": { "cs": "<short Czech sentence>", "en": "<English translation>" },
+          "note": "<optional: one short tip on pronunciation, an irregular form or usage>"
+        }
+    """.trimIndent()
+
     /** lessonSystemInstruction describes the role and the exact JSON shape that [parseLesson] accepts. */
     fun lessonSystemInstruction(): String = """
         You are a Czech teacher writing one lesson for an English-speaking adult learner.
         The learner finds most apps too light on grammar, so explain the rules and the reasons behind them.
 
-        Reply with a single JSON object and nothing else. Shape:
+        Reply with a single JSON object and nothing else. Write the fields in this order, because the words are
+        planned before the exercises that use them:
         {
           "id": "<lesson id from the request>",
           "title": "<lesson title>",
+          "words": [
+            ${wordCardShape}
+          ],
           "explanation": "<grammar explanation in English, 120 to 250 words, with Czech examples and their translations>",
           "examples": [
             { "cs": "<short Czech sentence that uses the grammar>", "en": "<English translation>" }
@@ -27,12 +45,19 @@ object PromptBuilder {
               "answer": "<the single correct answer>",
               "explanation": "<one or two sentences naming the rule that makes the answer correct>"
             }
-          ]
+          ],
+          "extraWords": [ "<cards, in the same shape, for any word you used in an exercise but did not list in words. Usually empty.>" ]
         }
 
         Rules:
+        - First plan 12 to 20 words, one card each. Choose the words the grammar points and vocabulary of the request need.
+        - Then write 8 to 10 exercises that practise the grammar points, using those words.
+        - Every Czech word in an exercise, in its sentence, choices or answer, must be a form of a word that has a card.
+          Tiny words need no card: a, i, v, ve, na, do, z, ze, s, se, si, k, ke, o, u, to, ne, and je, jsem, jsi, jsme, jste, jsou.
+        - In a card, list in forms every form of the word you will use in the exercises.
+        - Put English hints in brackets in exercise prompts, so they are not mistaken for Czech words.
+        - Only state facts you are sure of in a card. Leave gender, plural and note empty if you are not.
         - Write 3 to 5 examples. They are read aloud, so keep each to at most 8 words.
-        - Write 8 to 10 exercises that practise the grammar points of the request.
         - Include one LISTEN_AND_TYPE exercise. Its prompt is "Listen and type what you hear." and its answer is
           the Czech sentence that is read aloud. The prompt must not contain the sentence.
         - Include one SPEAK exercise. Its prompt is "Say in Czech: <English sentence>" and its answer is the Czech
@@ -40,6 +65,30 @@ object PromptBuilder {
         - Write Czech with correct diacritics.
         - Keep vocabulary at the requested CEFR level.
     """.trimIndent()
+
+    /** wordsSystemInstruction is for the second call, which writes the cards that the lesson call left out. */
+    fun wordsSystemInstruction(): String = """
+        You are a Czech teacher writing word cards for an English-speaking learner.
+        You get Czech words as they appear in a lesson's exercises. Write a card for them.
+
+        Reply with a single JSON object and nothing else:
+        { "words": [ ${wordCardShape} ] }
+
+        Rules:
+        - Write cs in the dictionary form, and list the given form in forms with its case or tense in brackets.
+        - Forms of the same word share one card, with all of the given forms in forms.
+        - A word that is not Czech, such as an English hint that slipped in, gets no card.
+        - Only state facts you are sure of. Leave gender, plural and note empty if you are not.
+    """.trimIndent()
+
+    fun wordsPrompt(lesson: Lesson, missing: List<String>): String = buildString {
+        appendLine("Lesson: ${lesson.title}")
+        appendLine("Words without a card: ${missing.joinToString(", ")}")
+        appendLine("The exercises, for the context of each form:")
+        lesson.exercises.forEach { exercise ->
+            appendLine("- " + dev.openlingo.shared.lesson.WordCoverage.czechTexts(exercise).filter { it.isNotBlank() }.joinToString(" / "))
+        }
+    }.trimEnd()
 
     fun judgeSystemInstruction(): String = """
         You are a kind Czech teacher checking one answer from an English-speaking learner.

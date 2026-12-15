@@ -67,4 +67,34 @@ class PromptBuilderTest {
         assertTrue(prompt.contains("Teach no new grammar"))
         assertTrue(prompt.contains("Grammar points: accusative, numbers"))
     }
+
+    @Test
+    fun theLessonPromptPlansTheWordsBeforeTheExercises() {
+        val text = PromptBuilder.lessonSystemInstruction()
+
+        assertTrue(text.indexOf("\"words\": [") in 0 until text.indexOf("\"exercises\": ["), "words are written first")
+        assertTrue(text.contains("\"extraWords\""))
+        assertTrue(text.contains("Tiny words need no card"))
+        assertTrue(text.contains("gender"), "a card has the gender of a noun")
+        assertTrue(text.contains("sure of"), "the AI is told to leave out facts it is not sure of")
+    }
+
+    @Test
+    fun theCardPromptListsTheMissingWordsAndTheCzechOfTheExercises() {
+        val lesson = dev.openlingo.shared.domain.Lesson(
+            "l", "Food", "E",
+            listOf(
+                Exercise(ExerciseType.TRANSLATE_TO_CZECH, "I will have a coffee.", answer = "Dám si kávu."),
+                Exercise(ExerciseType.TRANSLATE_TO_ENGLISH, "Chci polévku.", answer = "I want a soup."),
+            ),
+        )
+
+        val prompt = PromptBuilder.wordsPrompt(lesson, listOf("dám", "kávu", "chci", "polévku"))
+
+        assertTrue(prompt.contains("Words without a card: dám, kávu, chci, polévku"))
+        assertTrue(prompt.contains("- Dám si kávu."))
+        assertTrue(prompt.contains("- Chci polévku."))
+        assertFalse(prompt.contains("I will have a coffee"), "English sides are not sent as context")
+        assertTrue(PromptBuilder.wordsSystemInstruction().contains("\"words\""))
+    }
 }

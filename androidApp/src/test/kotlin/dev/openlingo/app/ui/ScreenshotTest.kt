@@ -41,6 +41,8 @@ import dev.openlingo.shared.domain.Exercise
 import dev.openlingo.shared.domain.ExerciseType
 import dev.openlingo.shared.domain.Lesson
 import dev.openlingo.shared.domain.LessonRef
+import dev.openlingo.shared.domain.WordCard
+import dev.openlingo.app.ui.lesson.WordsStep
 import dev.openlingo.shared.lesson.Feedback
 import dev.openlingo.shared.lesson.Outcome
 import dev.openlingo.shared.progress.buildPath
@@ -58,6 +60,8 @@ class ScreenshotTest {
     private object NoActions : LessonActions {
         override fun load(forceRefresh: Boolean) = Unit
         override fun startPractice() = Unit
+        override fun openWords() = Unit
+        override fun closeWords() = Unit
         override fun onInputChange(value: String) = Unit
         override fun check() = Unit
         override fun next() = Unit
@@ -125,6 +129,18 @@ class ScreenshotTest {
             Example("Chci polévku.", "I want a soup."),
             Example("Máte čaj?", "Do you have tea?"),
         ),
+        words = listOf(
+            WordCard(
+                "káva", "coffee", pos = "noun", gender = "f.", plural = "kávy",
+                forms = listOf("kávu (accusative)"),
+                example = Example("Dám si kávu.", "I will have a coffee."),
+                note = "Nouns in -a change to -u in the accusative.",
+            ),
+            WordCard("dát si", "to have, to order", pos = "verb", forms = listOf("dám si (I will have)"), example = Example("Dám si polévku.", "I will have a soup.")),
+            WordCard("polévka", "soup", pos = "noun", gender = "f.", plural = "polévky", forms = listOf("polévku (accusative)")),
+            WordCard("chtít", "to want", pos = "verb", forms = listOf("chci (I want)"), note = "Irregular: chci, chceš, chce, chceme, chcete, chtějí."),
+        ),
+        wordsChecked = true,
     )
 
     private fun lessonState(stage: Stage, exercise: Exercise? = null, block: LessonUiState.() -> LessonUiState = { this }) =
@@ -281,4 +297,29 @@ class ScreenshotTest {
         val path = buildPath(firstUnit, setOf("u1-greetings"))
         show { HomeContent(HomeUiState(path = path), onOpenLesson = {}, onOpenSettings = {}) }
     }
+
+    @Test
+    fun grammarWhileTheWordsAreBeingPrepared() = lessonScreen(
+        LessonUiState(
+            stage = Stage.Explain,
+            ref = ref,
+            lesson = lesson.copy(words = emptyList(), wordsChecked = false),
+            total = 9,
+            wordsLoading = true,
+        ),
+    )
+
+    private fun wordsScreen(page: Int, flipped: Boolean) {
+        val state = lessonState(Stage.Words)
+        show { WordsStep(state, NoActions, modelChip = { Chip() }, startPage = page, startFlipped = flipped) }
+    }
+
+    @Test
+    fun wordCardFront() = wordsScreen(page = 0, flipped = false)
+
+    @Test
+    fun wordCardBack() = wordsScreen(page = 0, flipped = true)
+
+    @Test
+    fun lastWordCard() = wordsScreen(page = 3, flipped = true)
 }
