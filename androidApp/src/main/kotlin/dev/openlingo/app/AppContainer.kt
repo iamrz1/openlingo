@@ -92,6 +92,7 @@ class AppContainer(context: Context) {
     }
 
     val speechSynthesizer: SpeechSynthesizer = AndroidSpeechSynthesizer(
+        settingsStore,
         SpeechService(providers, apiKeyStore, settingsStore, catalog, FileAudioCache(appContext)),
         AudioPlayer(),
         DeviceSpeaker(appContext),

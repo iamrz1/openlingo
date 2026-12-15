@@ -213,7 +213,7 @@ fun ModelPickerContent(
                     Column(Modifier.padding(top = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         SectionLabel("Voice", color = c.muted)
                         Text(
-                            "The voice that reads aloud. Tap the speaker to hear a Czech sentence in it.",
+                            "The AI voice that reads aloud when it is turned on in Settings. Tap the speaker to hear a Czech sentence in it.",
                             style = MaterialTheme.typography.bodySmall,
                             color = c.muted,
                         )

@@ -30,6 +30,7 @@ data class SettingsUiState(
     val keyInput: String = "",
     val status: KeyStatus = KeyStatus.Idle,
     val soundEffects: Boolean = true,
+    val aiVoice: Boolean = false,
 )
 
 class SettingsViewModel(private val container: AppContainer) : ViewModel() {
@@ -42,6 +43,11 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             container.sounds.enabled.collect { on -> _state.update { it.copy(soundEffects = on) } }
         }
+    }
+
+    fun onAiVoice(on: Boolean) {
+        _state.update { it.copy(aiVoice = on) }
+        viewModelScope.launch { container.settingsStore.setAiVoiceEnabled(on) }
     }
 
     fun onSoundEffects(on: Boolean) {
@@ -95,6 +101,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             keyHelp = provider.keyHelp,
             hasKey = container.apiKeyStore.get(provider.id) != null,
             soundEffects = container.sounds.enabled.value,
+            aiVoice = container.settingsStore.aiVoiceEnabled(),
         )
     }
 }

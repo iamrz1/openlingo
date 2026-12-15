@@ -52,6 +52,10 @@ class FakeSettings(model: String? = "test-model", speechModel: String? = "test-v
     override suspend fun selectedVoice(providerId: String) = voices[providerId]
     override suspend fun setSelectedVoice(providerId: String, voice: String) { voices[providerId] = voice }
 
+    var aiVoice = false
+    override suspend fun aiVoiceEnabled() = aiVoice
+    override suspend fun setAiVoiceEnabled(on: Boolean) { aiVoice = on }
+
     var soundEffects = true
     override suspend fun soundEffectsEnabled() = soundEffects
     override suspend fun setSoundEffectsEnabled(on: Boolean) { soundEffects = on }
