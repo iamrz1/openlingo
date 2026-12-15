@@ -11,10 +11,14 @@ import dev.openlingo.shared.lesson.Feedback
 import dev.openlingo.shared.lesson.PracticeSession
 import dev.openlingo.shared.progress.ReviewItem
 import dev.openlingo.shared.progress.SessionReward
+import dev.openlingo.shared.progress.completesUnit
 import dev.openlingo.shared.sound.SoundCues
+import dev.openlingo.shared.sound.SoundDesign
+import dev.openlingo.shared.sound.SoundEffect
 import dev.openlingo.shared.voice.SpeechException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -194,7 +198,7 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
             val feedback = s.submit(given)
             // a sound must not play over the voice, so anything being said or heard stops first
             stopVoice()
-            container.sounds.play(SoundCues.forAnswer(feedback.outcome))
+            container.sounds.play(SoundCues.forAnswer(feedback.outcome, s.perfectRun))
             _state.update { it.copy(checking = false, feedback = feedback, correct = s.correct, mistakes = s.mistakes) }
         }
     }
@@ -202,23 +206,32 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
     override fun next() {
         val s = session ?: return
         s.next()
-        if (s.finished) {
-            container.sounds.play(SoundCues.forSummary(s.correct, s.total))
-            finish(s)
-        }
+        if (s.finished) finish(s)
         publish(if (s.finished) Stage.Done else Stage.Practice)
     }
 
     // finishing the exercises completes a lesson, pays XP, and queues the wrong answers for review
     private fun finish(s: PracticeSession) {
         viewModelScope.launch {
-            val reward = if (lessonId == REVIEW_LESSON_ID) {
+            val isReview = lessonId == REVIEW_LESSON_ID
+            // this has to be read before the lesson is saved as done
+            val unitFinished = !isReview &&
+                completesUnit(container.curriculum.load(), container.progressStore.completed(), lessonId)
+            val reward = if (isReview) {
                 container.tracker.finishReview(reviewItems, s.results)
             } else {
                 container.tracker.finishLesson(lessonId, s.results)
             }
+            val fanfare = SoundCues.forSummary(s.correct, s.total, unitFinished)
+            container.sounds.play(fanfare)
             container.refreshDueReviews()
             _state.update { it.copy(reward = reward) }
+
+            // the streak sound comes after the fanfare, and only if the learner is still looking at the summary
+            if (reward.streakExtended) {
+                delay(SoundDesign.lengthMs(fanfare) + STREAK_PAUSE_MS)
+                if (_state.value.stage == Stage.Done) container.sounds.play(SoundEffect.STREAK)
+            }
         }
     }
 
@@ -332,6 +345,9 @@ class LessonViewModel(private val container: AppContainer, private val lessonId:
     companion object {
         /** REVIEW_LESSON_ID is the id of the review session, in place of a lesson id. */
         const val REVIEW_LESSON_ID = "review"
+
+        // a short pause between the fanfare and the streak sound, so they do not run into each other
+        private const val STREAK_PAUSE_MS = 150L
 
         /** audioKey identifies one audio request, so a button can show that its own audio is loading. */
         fun audioKey(text: String, slow: Boolean) = "${if (slow) "slow" else "normal"}|$text"

@@ -33,6 +33,10 @@ class PracticeSession(val lesson: Lesson, private val tutor: Tutor) {
     var correct: Int = 0
         private set
 
+    /** perfectRun is how many answers in a row were perfect, up to the latest. A close or wrong answer starts it again. */
+    var perfectRun: Int = 0
+        private set
+
     private val missed = mutableListOf<Exercise>()
     private val answered = mutableListOf<ExerciseResult>()
     private var feedback: Feedback? = null
@@ -54,6 +58,7 @@ class PracticeSession(val lesson: Lesson, private val tutor: Tutor) {
         }
 
         if (result.isCorrect) correct++ else missed += exercise
+        perfectRun = if (result.outcome == Outcome.CORRECT) perfectRun + 1 else 0
         answered += ExerciseResult(exercise, result.outcome)
         feedback = result
         return result

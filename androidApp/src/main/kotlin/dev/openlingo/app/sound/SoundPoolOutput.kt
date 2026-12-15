@@ -49,9 +49,10 @@ class SoundPoolOutput(context: Context) : SoundOutput {
         }
     }
 
-    override fun play(effect: SoundEffect) {
+    override fun play(effect: SoundEffect, rate: Float) {
         val id = ids[effect] ?: return
         if (id !in ready) return
-        pool.play(id, LEFT_RIGHT_VOLUME, LEFT_RIGHT_VOLUME, 1, 0, 1f)
+        // SoundPool accepts 0.5 to 2, which is an octave down to an octave up
+        pool.play(id, LEFT_RIGHT_VOLUME, LEFT_RIGHT_VOLUME, 1, 0, rate.coerceIn(0.5f, 2f))
     }
 }

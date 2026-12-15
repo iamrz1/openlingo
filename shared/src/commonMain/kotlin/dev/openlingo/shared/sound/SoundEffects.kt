@@ -7,7 +7,8 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /** SoundOutput plays a sound effect on the platform. A sound that is not ready yet is skipped. */
 interface SoundOutput {
-    fun play(effect: SoundEffect)
+    /** play starts the sound. [rate] 1 is the normal pitch and speed, 2 is an octave up and twice as fast. */
+    fun play(effect: SoundEffect, rate: Float = 1f)
 }
 
 /**
@@ -28,7 +29,9 @@ class SoundEffects(private val output: SoundOutput, private val settings: Settin
         settings.setSoundEffectsEnabled(on)
     }
 
-    fun play(effect: SoundEffect) {
-        if (_enabled.value) output.play(effect)
+    fun play(effect: SoundEffect) = play(SoundCue(effect))
+
+    fun play(cue: SoundCue) {
+        if (_enabled.value) output.play(cue.effect, cue.rate)
     }
 }

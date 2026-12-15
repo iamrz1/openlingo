@@ -10,8 +10,10 @@ import kotlin.test.assertTrue
 class SoundEffectsTest {
     private class RecordingOutput : SoundOutput {
         val played = mutableListOf<SoundEffect>()
-        override fun play(effect: SoundEffect) {
+        val rates = mutableListOf<Float>()
+        override fun play(effect: SoundEffect, rate: Float) {
             played += effect
+            rates += rate
         }
     }
 
@@ -55,5 +57,22 @@ class SoundEffectsTest {
         sounds.play(SoundEffect.CORRECT)
         assertEquals(listOf(SoundEffect.CORRECT), output.played)
         assertTrue(settings.soundEffects)
+    }
+
+    @Test
+    fun aRaisedSoundPlaysFasterAndAPlainOneAtNormalSpeed() {
+        sounds.play(SoundEffect.CORRECT)
+        sounds.play(SoundCue(SoundEffect.CORRECT, semitones = 12))
+
+        assertEquals(listOf(1f, 2f), output.rates.map { Math.round(it * 100) / 100f })
+    }
+
+    @Test
+    fun aRaisedSoundIsSilentWhenTheSwitchIsOff() = runTest {
+        sounds.setEnabled(false)
+
+        sounds.play(SoundCue(SoundEffect.CORRECT, semitones = 7))
+
+        assertTrue(output.played.isEmpty())
     }
 }
