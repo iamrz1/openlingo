@@ -61,6 +61,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, models: ModelController) {
         onRemoveKey = viewModel::removeKey,
         onSelectProvider = viewModel::selectProvider,
         onSoundEffects = viewModel::onSoundEffects,
+        onAiVoice = viewModel::onAiVoice,
     )
 }
 
@@ -74,6 +75,7 @@ fun SettingsContent(
     onRemoveKey: () -> Unit,
     onSelectProvider: (String) -> Unit,
     onSoundEffects: (Boolean) -> Unit,
+    onAiVoice: (Boolean) -> Unit,
 ) {
     val clipboard = LocalClipboardManager.current
     val c = OL.colors
@@ -172,14 +174,29 @@ fun SettingsContent(
                 }
             }
 
-            SoundRow(on = state.soundEffects, onChange = onSoundEffects)
+            SwitchRow(
+                title = "AI voice",
+                description = if (state.aiVoice) {
+                    "Lessons are read by the AI voice, which sounds better but uses your AI credits and can hit the rate limit. Each phrase is only paid for once. If it fails, the phone's voice takes over."
+                } else {
+                    "Lessons are read by the phone's own Czech voice. It is free and works offline. Turn this on to hear the AI voice instead."
+                },
+                on = state.aiVoice,
+                onChange = onAiVoice,
+            )
+            SwitchRow(
+                title = "Sound effects",
+                description = "A short sound when an answer is right, close or wrong, and at the end of a lesson. They follow the media volume.",
+                on = state.soundEffects,
+                onChange = onSoundEffects,
+            )
         }
     }
 }
 
-/** SoundRow is the switch for the short sounds that answer an exercise. The whole row is the target, as the label is. */
+/** SwitchRow is a setting with an on and off switch. The whole row is the target, as the label is. */
 @Composable
-private fun SoundRow(on: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(title: String, description: String, on: Boolean, onChange: (Boolean) -> Unit) {
     val c = OL.colors
     Row(
         modifier = Modifier
@@ -191,12 +208,8 @@ private fun SoundRow(on: Boolean, onChange: (Boolean) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Sound effects", style = MaterialTheme.typography.titleMedium, color = c.ink)
-            Text(
-                "A short sound when an answer is right, close or wrong, and at the end of a lesson. They follow the media volume.",
-                style = MaterialTheme.typography.bodySmall,
-                color = c.muted,
-            )
+            Text(title, style = MaterialTheme.typography.titleMedium, color = c.ink)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = c.muted)
         }
         Switch(
             checked = on,

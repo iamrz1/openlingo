@@ -46,6 +46,13 @@ interface SettingsStore {
     suspend fun selectedVoice(providerId: String): String?
     suspend fun setSelectedVoice(providerId: String, voice: String)
 
+    /**
+     * aiVoiceEnabled tells whether lessons read aloud with the AI voice. It is off until the learner turns it on, so the
+     * phone's voice is used and no AI credits are spent on speech.
+     */
+    suspend fun aiVoiceEnabled(): Boolean
+    suspend fun setAiVoiceEnabled(on: Boolean)
+
     /** soundEffectsEnabled tells whether the sounds of the exercises are on. They are on until the learner turns them off. */
     suspend fun soundEffectsEnabled(): Boolean
     suspend fun setSoundEffectsEnabled(on: Boolean)

@@ -79,6 +79,13 @@ class PrefsSettingsStore(context: Context) : SettingsStore {
         prefs.edit().putString("voice_$providerId", voice).apply()
     }
 
+    override suspend fun aiVoiceEnabled(): Boolean =
+        withContext(Dispatchers.IO) { prefs.getBoolean(AI_VOICE, false) }
+
+    override suspend fun setAiVoiceEnabled(on: Boolean) = withContext(Dispatchers.IO) {
+        prefs.edit().putBoolean(AI_VOICE, on).apply()
+    }
+
     override suspend fun soundEffectsEnabled(): Boolean =
         withContext(Dispatchers.IO) { prefs.getBoolean(SOUND_EFFECTS, true) }
 
@@ -89,6 +96,7 @@ class PrefsSettingsStore(context: Context) : SettingsStore {
     private companion object {
         const val PROVIDER = "selected_provider"
         const val SOUND_EFFECTS = "sound_effects"
+        const val AI_VOICE = "ai_voice"
     }
 }
 
