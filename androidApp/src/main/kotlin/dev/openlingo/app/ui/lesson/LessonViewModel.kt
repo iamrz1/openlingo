@@ -69,13 +69,10 @@ data class LessonUiState(
     val isLookingBack: Boolean get() = history.viewed != null
 
     /**
-     * canGoBack is true when Back has somewhere to go: an earlier answer, or the grammar page from the first exercise.
+     * canGoBack is true when the system back has somewhere to go: an earlier answer, or the grammar page from the first exercise.
      * A review has no grammar page. It waits while an answer is being checked, so the check cannot be lost.
      */
     val canGoBack: Boolean get() = stage == Stage.Practice && !checking && (history.canStepBack || !isReview)
-
-    /** backLabel names where Back goes. */
-    val backLabel: String get() = if (history.canStepBack) "Back" else "Grammar"
 
     /** shown is the state the exercise screen draws: the exercise on screen with the answer and feedback that go with it. */
     fun shown(): LessonUiState {
@@ -100,7 +97,7 @@ interface LessonActions {
     fun check()
     fun next()
 
-    /** goBack shows the previous exercise, and from the first one the grammar page. */
+    /** goBack is the system back: it shows the previous exercise, and from the first one the grammar page. */
     fun goBack()
 
     /** goForward is Next while looking back: it shows the next answered exercise, and then the live one. */

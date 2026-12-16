@@ -378,17 +378,12 @@ private fun Practice(live: LessonUiState, actions: LessonActions) {
         val feedback = state.feedback
         if (feedback == null) {
             BottomBar {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    if (live.canGoBack) {
-                        ChunkyButton(live.backLabel, onClick = actions::goBack, kind = ButtonKind.Secondary, modifier = Modifier.weight(2f))
-                    }
-                    ChunkyButton(
-                        if (state.checking) "Checking..." else "Check",
-                        onClick = actions::check,
-                        enabled = state.input.isNotBlank() && !state.checking,
-                        modifier = Modifier.weight(3f),
-                    )
-                }
+                ChunkyButton(
+                    if (state.checking) "Checking..." else "Check",
+                    onClick = actions::check,
+                    enabled = state.input.isNotBlank() && !state.checking,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         } else {
             FeedbackPanel(feedback, exercise, state, actions, live)
@@ -554,18 +549,13 @@ private fun FeedbackPanel(feedback: Feedback, exercise: Exercise, state: LessonU
 
             AskWhy(state, feedback, actions)
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                if (live.canGoBack) {
-                    ChunkyButton(live.backLabel, onClick = actions::goBack, kind = ButtonKind.Secondary, modifier = Modifier.weight(2f))
-                }
-                // looking back, Next shows the next answer, and after the last one the exercise the learner left
-                ChunkyButton(
-                    if (last && !live.isLookingBack) "Finish" else "Next",
-                    onClick = if (live.isLookingBack) actions::goForward else actions::next,
-                    kind = look.kind,
-                    modifier = Modifier.weight(3f),
-                )
-            }
+            // looking back, Next shows the next answer, and after the last one the exercise the learner left
+            ChunkyButton(
+                if (last && !live.isLookingBack) "Finish" else "Next",
+                onClick = if (live.isLookingBack) actions::goForward else actions::next,
+                kind = look.kind,
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            )
         }
     }
 }
