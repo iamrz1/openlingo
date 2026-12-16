@@ -78,6 +78,8 @@ fun LessonScreen(viewModel: LessonViewModel, models: ModelController, onOpenSett
     val state by viewModel.state.collectAsStateWithLifecycle()
     // the system back button leaves the words and goes back to the grammar, not out of the lesson
     BackHandler(enabled = state.stage == Stage.Words) { viewModel.closeWords() }
+    // in the exercises it steps back through the answers and then to the grammar, and the cross leaves the lesson
+    BackHandler(enabled = state.canGoBack) { viewModel.goBack() }
     LessonContent(
         state = state,
         actions = viewModel,
@@ -251,7 +253,8 @@ private fun Explanation(state: LessonUiState, actions: LessonActions) {
                 )
             }
             ChunkyButton(
-                "Start ${lesson.exercises.size} exercises",
+                // coming back from an exercise picks up where the learner was
+                if (state.exercise != null) "Back to the exercises" else "Start ${lesson.exercises.size} exercises",
                 onClick = actions::startPractice,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -315,8 +318,10 @@ internal fun VoiceNote(note: String?) {
 // ---------------------------------------------------------------------------------------------
 // Exercises
 
+// live is the lesson as it is, and state is what is on screen, which is an earlier answer while the learner looks back
 @Composable
-private fun Practice(state: LessonUiState, actions: LessonActions) {
+private fun Practice(live: LessonUiState, actions: LessonActions) {
+    val state = live.shown()
     val exercise = state.exercise ?: return
     val c = OL.colors
     val context = LocalContext.current
@@ -335,6 +340,13 @@ private fun Practice(state: LessonUiState, actions: LessonActions) {
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
+            if (live.isLookingBack) {
+                Text(
+                    "Looking back at exercise ${state.index + 1} of ${state.total}. This does not change your score.",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = c.muted,
+                )
+            }
             Text(exercise.instruction(), style = MaterialTheme.typography.titleLarge, color = c.ink)
             exercise.shownPrompt()?.let { prompt ->
                 Text(
@@ -374,7 +386,7 @@ private fun Practice(state: LessonUiState, actions: LessonActions) {
                 )
             }
         } else {
-            FeedbackPanel(feedback, exercise, state, actions)
+            FeedbackPanel(feedback, exercise, state, actions, live)
         }
     }
 }
@@ -502,7 +514,7 @@ private fun MicButton(state: LessonUiState, locked: Boolean, onMic: () -> Unit) 
 // Feedback
 
 @Composable
-private fun FeedbackPanel(feedback: Feedback, exercise: Exercise, state: LessonUiState, actions: LessonActions) {
+private fun FeedbackPanel(feedback: Feedback, exercise: Exercise, state: LessonUiState, actions: LessonActions, live: LessonUiState) {
     val c = OL.colors
     // a right answer is green, a close one is gold, and a wrong one is coral, but none of them is a scolding
     val look = when (feedback.outcome) {
@@ -537,9 +549,10 @@ private fun FeedbackPanel(feedback: Feedback, exercise: Exercise, state: LessonU
 
             AskWhy(state, feedback, actions)
 
+            // looking back, Next shows the next answer, and after the last one the exercise the learner left
             ChunkyButton(
-                if (last) "Finish" else "Next",
-                onClick = actions::next,
+                if (last && !live.isLookingBack) "Finish" else "Next",
+                onClick = if (live.isLookingBack) actions::goForward else actions::next,
                 kind = look.kind,
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
             )
@@ -552,7 +565,7 @@ private data class PanelLook(val container: Color, val edge: Color, val ink: Col
 @Composable
 private fun AskWhy(state: LessonUiState, feedback: Feedback, actions: LessonActions) {
     val c = OL.colors
-    var open by remember(state.index) { mutableStateOf(false) }
+    var open by remember(state.index, state.isLookingBack) { mutableStateOf(false) }
     val ask = state.ask
 
     if (!open) {
