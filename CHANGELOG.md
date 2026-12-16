@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.0](https://github.com/iamrz1/openlingo/compare/v0.7.0...v0.8.0) (2026-12-16)
+
+
+### Features
+
+* **lesson:** add a way back through the exercises ([8b8f96b](https://github.com/iamrz1/openlingo/commit/8b8f96bc4e41e080578eeca011f5d84e7f1b3363))
+* **lesson:** add a way back through the exercises ([58a5a5d](https://github.com/iamrz1/openlingo/commit/58a5a5d0ac88f9f11b7e92ff0fd739c45b920bbe))
+* **voice:** add a switch for the AI voice, off by default ([c16d4c4](https://github.com/iamrz1/openlingo/commit/c16d4c4c4a871a6626c887e944a7e71fa6ac198f))
+* **voice:** add a switch for the AI voice, off by default ([cd7bb2c](https://github.com/iamrz1/openlingo/commit/cd7bb2cb70a61a57af6707bab9c60683a15a8532))
+
 ## [0.7.0](https://github.com/iamrz1/openlingo/compare/v0.6.0...v0.7.0) (2026-12-15)
 
 
